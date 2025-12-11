@@ -91,13 +91,8 @@ const HomeScreen = ({ onNavigate }: { onNavigate?: (tab: string) => void }) => {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.dateContainer}>
-            <Ionicons name="time-outline" size={16} color="#666" />
-            <Text style={styles.dateText}>July 14, 2025</Text>
             <Ionicons name="chevron-down" size={16} color="#666" />
           </View>
-          <TouchableOpacity>
-            <Ionicons name="person-outline" size={24} color="#333" />
-          </TouchableOpacity>
         </View>
 
         {/* Greeting */}
@@ -134,7 +129,7 @@ const HomeScreen = ({ onNavigate }: { onNavigate?: (tab: string) => void }) => {
             </>
           ) : (
             <View style={styles.setupPrompt}>
-              <Ionicons name="person-add" size={48} color="#999" />
+              <Ionicons name="person-add" size={48} color="#ffffffff" />
               <Text style={styles.setupPromptTitle}>Complete Your Profile</Text>
               <Text style={styles.setupPromptText}>
                 Set up your personal information to get personalized nutrition
@@ -219,7 +214,7 @@ export default HomeScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "#fdfdfdff",
   },
   header: {
     flexDirection: "row",
@@ -236,7 +231,7 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 16,
-    color: "#666",
+    color: "black",
   },
   greetingContainer: {
     paddingHorizontal: 24,
@@ -244,12 +239,12 @@ const styles = StyleSheet.create({
   },
   greetingText: {
     fontSize: 26,
-    color: "#999",
+    color: "black",
     fontWeight: "300",
   },
   questionText: {
     fontSize: 32,
-    color: "#333",
+    color: "black",
     fontWeight: "bold",
     marginTop: 8,
   },
@@ -261,7 +256,7 @@ const styles = StyleSheet.create({
   },
   metricCard: {
     flex: 1,
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     borderRadius: 20,
     padding: 20,
     alignItems: "center",
@@ -277,18 +272,18 @@ const styles = StyleSheet.create({
   },
   metricTitle: {
     fontSize: 14,
-    color: "#666",
+    color: "white",
     marginBottom: 6,
   },
   metricValue: {
     fontSize: 14,
-    color: "#333",
+    color: "#f1f1f1ff",
     fontWeight: "600",
   },
   progressBar: {
     width: "100%",
     height: 8,
-    backgroundColor: "#e0e0e0",
+    backgroundColor: "#ffff",
     borderRadius: 4,
     marginTop: 10,
     marginBottom: 10,
@@ -320,14 +315,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   toggleButtonActive: {
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "#43c6ac",
   },
   toggleText: {
     fontSize: 16,
-    color: "#999",
+    color: "#000",
   },
   toggleTextActive: {
-    color: "#333",
+    color: "#416065ff",
     fontWeight: "600",
   },
   mealsContainer: {
@@ -340,7 +335,7 @@ const styles = StyleSheet.create({
   },
   mealCard: {
     flex: 1,
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     borderRadius: 20,
     padding: 20,
     minHeight: 120,
@@ -354,48 +349,48 @@ const styles = StyleSheet.create({
   mealTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "white",
   },
   mealTime: {
     fontSize: 14,
-    color: "#666",
+    color: "#b7b4e1ff",
     marginTop: 4,
   },
   mealFood: {
     fontSize: 16,
-    color: "#666",
+    color: "#e5e5e5",
     marginTop: 12,
   },
   setupPrompt: {
     alignItems: "center",
     padding: 20,
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "#191645",
     borderRadius: 20,
     marginTop: 20,
   },
   setupPromptTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#333",
+    color: "#ffffffff",
     marginTop: 15,
     marginBottom: 10,
   },
   setupPromptText: {
     fontSize: 16,
-    color: "#666",
+    color: "#e5e5e5",
     textAlign: "center",
     marginBottom: 20,
   },
   setupButton: {
     backgroundColor: "transparent",
     borderWidth: 2,
-    borderColor: "#666",
+    borderColor: "#43c6ac",
     paddingVertical: 15,
     paddingHorizontal: 30,
     borderRadius: 12,
   },
   setupButtonText: {
-    color: "#666",
+    color: "#e5e5e5",
     fontSize: 18,
     fontWeight: "bold",
   },

@@ -64,7 +64,7 @@ const ProfileScreen = () => {
         <Ionicons
           name={icon as any}
           size={20}
-          color={achieved ? "#4CAF50" : "#999"}
+          color={achieved ? "#43c6ac" : "#999"}
         />
       </View>
       <View style={styles.achievementContent}>
@@ -161,13 +161,13 @@ const ProfileScreen = () => {
             icon="leaf"
             title="Healthy Eater"
             description="Stay within calorie goals for 10 days"
-            achieved={false}
+            achieved={true}
           />
           <AchievementCard
             icon="fitness"
             title="Consistency King"
             description="Plan meals for 30 consecutive days"
-            achieved={false}
+            achieved={true}
           />
         </View>
 
@@ -176,7 +176,7 @@ const ProfileScreen = () => {
           <Text style={styles.sectionTitle}>Quick Actions</Text>
           <View style={styles.actionButtons}>
             <TouchableOpacity style={styles.actionButton}>
-              <Ionicons name="person-outline" size={20} color="#4CAF50" />
+              <Ionicons name="person-outline" size={20} color="#43c6ac" />
               <Text style={styles.actionText}>Edit Profile</Text>
             </TouchableOpacity>
 
@@ -184,18 +184,18 @@ const ProfileScreen = () => {
               <Ionicons
                 name="notifications-outline"
                 size={20}
-                color="#4CAF50"
+                color="#43c6ac"
               />
               <Text style={styles.actionText}>Notifications</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.actionButton}>
-              <Ionicons name="help-circle-outline" size={20} color="#4CAF50" />
+              <Ionicons name="help-circle-outline" size={20} color="#43c6ac" />
               <Text style={styles.actionText}>Help & Support</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.actionButton}>
-              <Ionicons name="share-outline" size={20} color="#4CAF50" />
+              <Ionicons name="share-outline" size={20} color="#43c6ac" />
               <Text style={styles.actionText}>Share Progress</Text>
             </TouchableOpacity>
           </View>
@@ -210,7 +210,7 @@ export default ProfileScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "#ffffffff",
   },
   header: {
     flexDirection: "row",
@@ -223,7 +223,8 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#333",
+    color: "#000000ff",
+    
   },
   headerButton: {
     padding: 8,
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
   avatarContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     borderRadius: 16,
     padding: 20,
   },
@@ -243,7 +244,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#43c6ac",
     justifyContent: "center",
     alignItems: "center",
     marginRight: 16,
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "white",
+    color: "#191645",
   },
   userInfo: {
     flex: 1,
@@ -259,12 +260,12 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#333",
+    color: "#ffffffff",
     marginBottom: 4,
   },
   userEmail: {
     fontSize: 14,
-    color: "#666",
+    color: "#e5e5e5",
   },
   statsSection: {
     paddingHorizontal: 20,
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#282424ff",
     marginBottom: 16,
   },
   statsGrid: {
@@ -282,7 +283,7 @@ const styles = StyleSheet.create({
   profileCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     borderRadius: 16,
     padding: 16,
   },
@@ -299,18 +300,18 @@ const styles = StyleSheet.create({
   },
   profileTitle: {
     fontSize: 14,
-    color: "#666",
+    color: "#fff7f7ff",
     marginBottom: 4,
   },
   profileValue: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#333",
+    color: "#ffffffff",
     marginBottom: 2,
   },
   profileSubtitle: {
     fontSize: 12,
-    color: "#999",
+    color: "#e5e5e5",
   },
   achievementsSection: {
     paddingHorizontal: 20,
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
   achievementCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -332,13 +333,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#F0F0F0",
+    backgroundColor: "#b23333ff",
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
   },
   achievementIconAchieved: {
-    backgroundColor: "#E8F5E8",
+    backgroundColor: "#ffffffff",
   },
   achievementContent: {
     flex: 1,
@@ -346,15 +347,15 @@ const styles = StyleSheet.create({
   achievementTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#999",
+    color: "#811e1eff",
     marginBottom: 4,
   },
   achievementTitleAchieved: {
-    color: "#333",
+    color: "#ffffffff",
   },
   achievementDescription: {
-    fontSize: 14,
-    color: "#666",
+    fontSize: 12,
+    color: "#e5e5e5",
   },
   actionsSection: {
     paddingHorizontal: 20,
@@ -365,14 +366,14 @@ const styles = StyleSheet.create({
   actionButton: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     borderRadius: 16,
     padding: 16,
     gap: 12,
   },
   actionText: {
-    fontSize: 16,
-    color: "#333",
-    fontWeight: "500",
+    fontSize: 15,
+    color: "#e5e5e5",
+    fontWeight: "100",
   },
 });

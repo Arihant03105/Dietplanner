@@ -170,7 +170,7 @@ const SettingsScreen = () => {
       disabled={!onPress}
     >
       <View style={styles.settingIcon}>
-        <Ionicons name={icon as any} size={24} color="#4CAF50" />
+        <Ionicons name={icon as any} size={24} color="#43c6ac" />
       </View>
       <View style={styles.settingContent}>
         <Text style={styles.settingTitle}>{title}</Text>
@@ -180,7 +180,7 @@ const SettingsScreen = () => {
         <Switch
           value={switchValue}
           onValueChange={onSwitchChange}
-          trackColor={{ false: "#E0E0E0", true: "#4CAF50" }}
+          trackColor={{ false: "#E0E0E0", true: "#43c6ac" }}
           thumbColor={switchValue ? "#fff" : "#f4f3f4"}
         />
       ) : showArrow && onPress ? (
@@ -199,7 +199,7 @@ const SettingsScreen = () => {
       <View style={styles.modalContainer}>
         <View style={styles.modalHeader}>
           <TouchableOpacity onPress={() => setShowApiKeyModal(false)}>
-            <Ionicons name="close" size={24} color="#333" />
+            <Ionicons name="close" size={24} color="#000000ff" />
           </TouchableOpacity>
           <Text style={styles.modalTitle}>Gemini API Key</Text>
           <View style={{ width: 24 }} />
@@ -229,7 +229,6 @@ const SettingsScreen = () => {
               style={styles.textInput}
               value={geminiApiKey}
               onChangeText={setGeminiApiKey}
-              placeholder="Enter your Gemini API key"
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
@@ -290,15 +289,7 @@ const SettingsScreen = () => {
             onSwitchChange={setNotificationsEnabled}
             showArrow={false}
           />
-          <SettingItem
-            icon="moon"
-            title="Dark Mode"
-            subtitle="Use dark theme"
-            showSwitch={true}
-            switchValue={darkModeEnabled}
-            onSwitchChange={setDarkModeEnabled}
-            showArrow={false}
-          />
+      
         </View>
 
         {/* Data Management */}
@@ -327,7 +318,7 @@ const SettingsScreen = () => {
         </View>
 
         {/* Storage Statistics */}
-        <View style={styles.section}>
+    
           <Text style={styles.sectionTitle}>Storage Statistics</Text>
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
@@ -336,7 +327,7 @@ const SettingsScreen = () => {
                 style={[
                   styles.statValue,
                   {
-                    color: storageStats.hasPersonalInfo ? "#4CAF50" : "#FF5722",
+                    color: storageStats.hasPersonalInfo ? "#43c6ac" : "#FF5722",
                   },
                 ]}
               >
@@ -348,7 +339,7 @@ const SettingsScreen = () => {
               <Text
                 style={[
                   styles.statValue,
-                  { color: storageStats.hasMeals ? "#4CAF50" : "#FF5722" },
+                  { color: storageStats.hasMeals ? "#43c6ac" : "#FF5722" },
                 ]}
               >
                 {storageStats.hasMeals ? "Saved" : "None"}
@@ -359,7 +350,7 @@ const SettingsScreen = () => {
               <Text
                 style={[
                   styles.statValue,
-                  { color: storageStats.hasApiKey ? "#4CAF50" : "#FF5722" },
+                  { color: storageStats.hasApiKey ? "#43c6ac" : "#FF5722" },
                 ]}
               >
                 {storageStats.hasApiKey ? "Configured" : "Not Set"}
@@ -367,45 +358,6 @@ const SettingsScreen = () => {
             </View>
           </View>
 
-          {/* localStorage Details */}
-          <View style={styles.localStorageContainer}>
-            <Text style={styles.localStorageTitle}>localStorage Contents</Text>
-            <Text style={styles.localStorageDescription}>
-              This shows what data is currently stored in your device's
-              localStorage:
-            </Text>
-            <View style={styles.localStorageItems}>
-              <View style={styles.localStorageItem}>
-                <Ionicons name="person" size={16} color="#4CAF50" />
-                <Text style={styles.localStorageItemText}>
-                  Personal Information:{" "}
-                  {storageStats.hasPersonalInfo ? "✓ Stored" : "✗ Not stored"}
-                </Text>
-              </View>
-              <View style={styles.localStorageItem}>
-                <Ionicons name="restaurant" size={16} color="#4CAF50" />
-                <Text style={styles.localStorageItemText}>
-                  Meal Data:{" "}
-                  {storageStats.hasMeals ? "✓ Stored" : "✗ Not stored"}
-                </Text>
-              </View>
-              <View style={styles.localStorageItem}>
-                <Ionicons name="key" size={16} color="#4CAF50" />
-                <Text style={styles.localStorageItemText}>
-                  API Keys:{" "}
-                  {storageStats.hasApiKey ? "✓ Stored" : "✗ Not stored"}
-                </Text>
-              </View>
-              <View style={styles.localStorageItem}>
-                <Ionicons name="settings" size={16} color="#4CAF50" />
-                <Text style={styles.localStorageItemText}>
-                  App Settings:{" "}
-                  {storageStats.isFirstTime ? "✗ Not stored" : "✓ Stored"}
-                </Text>
-              </View>
-            </View>
-          </View>
-        </View>
 
         {/* Danger Zone */}
         <View style={styles.section}>
@@ -423,7 +375,8 @@ const SettingsScreen = () => {
             onPress={handleClearAllData}
           >
             <View style={styles.dangerButtonContent}>
-              <Ionicons name="trash" size={24} color="#FF5722" />
+              <Ionicons name="trash" size={24} color="#43c6ca" />
+              
               <View style={styles.dangerButtonText}>
                 <Text style={styles.dangerButtonTitle}>
                   Clear All localStorage
@@ -433,7 +386,7 @@ const SettingsScreen = () => {
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={20} color="#FF5722" />
+            <Ionicons name="chevron-forward" size={20} color="#e5e5e5" />
           </TouchableOpacity>
         </View>
 
@@ -474,7 +427,7 @@ export default SettingsScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "#ffffffff",
   },
   header: {
     paddingHorizontal: 20,
@@ -484,7 +437,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#333",
+    color: "#000000ff",
   },
   section: {
     marginBottom: 24,
@@ -492,14 +445,14 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#000000ff",
     marginHorizontal: 20,
     marginBottom: 12,
   },
   settingItem: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     marginHorizontal: 20,
     marginBottom: 1,
     paddingHorizontal: 16,
@@ -509,7 +462,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#E8F5E8",
+    backgroundColor: "#ffffffff",
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
@@ -519,19 +472,19 @@ const styles = StyleSheet.create({
   },
   settingTitle: {
     fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
+    color: "#ffffffff",
   },
   settingSubtitle: {
-    fontSize: 14,
-    color: "#666",
+    fontSize: 12,
+    color: "#e5e5e5",
     marginTop: 2,
   },
   statsContainer: {
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     marginHorizontal: 20,
     borderRadius: 12,
     padding: 16,
+    marginBottom:15,
   },
   statItem: {
     flexDirection: "row",
@@ -540,17 +493,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   statLabel: {
-    fontSize: 14,
-    color: "#666",
+    fontSize: 15,
+    color: "#ffffffff",
   },
   statValue: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 12,
   },
   // Modal styles
   modalContainer: {
     flex: 1,
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "#43c6ac",
   },
   modalHeader: {
     flexDirection: "row",
@@ -560,12 +512,12 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
+    borderBottomColor: "#43c6ac",
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#000000ff",
   },
   modalContent: {
     flex: 1,
@@ -578,12 +530,12 @@ const styles = StyleSheet.create({
   modalSectionTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#333",
+    color: "#000000ff",
     marginBottom: 12,
   },
   modalText: {
     fontSize: 14,
-    color: "#666",
+    color: "#e5e5e5",
     marginBottom: 8,
     lineHeight: 20,
   },
@@ -593,20 +545,21 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#333",
+    color: "#000000ff",
     marginBottom: 8,
   },
   textInput: {
     backgroundColor: "white",
     borderRadius: 12,
+    color:"black",
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: "#E0E0E0",
+    borderColor: "#191645",
   },
   saveButton: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#191645",
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: "center",
@@ -620,7 +573,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#FFF3E0", // Light orange background
+    backgroundColor: "#191645", // Light orange background
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 16,
@@ -637,42 +590,11 @@ const styles = StyleSheet.create({
   dangerButtonTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#FF5722",
+    color: "#ffffffff",
   },
   dangerButtonSubtitle: {
     fontSize: 12,
-    color: "#FF5722",
+    color: "#e5e5e5",
     marginTop: 2,
-  },
-  localStorageContainer: {
-    backgroundColor: "white",
-    marginHorizontal: 20,
-    borderRadius: 12,
-    padding: 16,
-    marginTop: 12,
-  },
-  localStorageTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 8,
-  },
-  localStorageDescription: {
-    fontSize: 14,
-    color: "#666",
-    marginBottom: 12,
-  },
-  localStorageItems: {
-    //
-  },
-  localStorageItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  localStorageItemText: {
-    fontSize: 14,
-    color: "#333",
-    marginLeft: 8,
   },
 });

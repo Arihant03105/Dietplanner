@@ -373,7 +373,7 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                     <Ionicons
                       name={personalInfo.dietaryRestrictions.includes(restriction) ? 'checkmark-circle' : 'ellipse-outline'}
                       size={20}
-                      color={personalInfo.dietaryRestrictions.includes(restriction) ? '#4CAF50' : '#666'}
+                      color={personalInfo.dietaryRestrictions.includes(restriction) ? '#43c6ac' : '#796f6fff'}
                     />
                     <Text style={styles.checkboxLabel}>{restriction}</Text>
                   </TouchableOpacity>
@@ -388,7 +388,7 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                   placeholder="Add custom restriction"
                 />
                 <TouchableOpacity style={styles.addButton} onPress={addCustomDietaryRestriction}>
-                  <Ionicons name="add" size={20} color="#4CAF50" />
+                  <Ionicons name="add" size={20} color="#43c6ac" />
                 </TouchableOpacity>
               </View>
             </View>
@@ -403,7 +403,7 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                   placeholder="Add allergy"
                 />
                 <TouchableOpacity style={styles.addButton} onPress={addCustomAllergy}>
-                  <Ionicons name="add" size={20} color="#4CAF50" />
+                  <Ionicons name="add" size={20} color="#43c6ac" />
                 </TouchableOpacity>
               </View>
               
@@ -438,11 +438,11 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={24} color="#333" />
+            <Ionicons name="close" size={24} color="#000000ff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Personal Information</Text>
           <View style={{ width: 24 }} />
@@ -487,7 +487,7 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 };
@@ -495,7 +495,7 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f1e3ec',
+    backgroundColor: '#ffffffff',
   },
   header: {
     flexDirection: 'row',
@@ -505,12 +505,12 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
+    borderBottomColor: '#43c6ac',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#000000ff',
   },
   progressContainer: {
     paddingHorizontal: 20,
@@ -518,18 +518,18 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 4,
-    backgroundColor: '#E0E0E0',
+    backgroundColor: '#191645',
     borderRadius: 2,
     marginBottom: 8,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#43c6ac',
     borderRadius: 2,
   },
   progressText: {
     fontSize: 12,
-    color: '#666',
+    color: '#000000ff',
     textAlign: 'center',
   },
   content: {
@@ -542,12 +542,12 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#000000ff',
     marginBottom: 8,
   },
   stepDescription: {
     fontSize: 16,
-    color: '#666',
+    color: '#000000ff',
     marginBottom: 24,
   },
   inputGroup: {
@@ -556,17 +556,18 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: '#000000ff',
     marginBottom: 8,
   },
   textInput: {
-    backgroundColor: 'white',
+    backgroundColor: '#191645',
+    color:'white',
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: '#43c6ac',
   },
   radioGroup: {
     flexDirection: 'row',
@@ -580,28 +581,28 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: '#43c6ac',
     flex: 1,
   },
   radioButtonActive: {
-    borderColor: '#4CAF50',
-    backgroundColor: '#E8F5E8',
+    borderColor: '#43c6ac',
+    backgroundColor: '#191645',
   },
   radioCircle: {
     width: 20,
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#E0E0E0',
+    borderColor: '#43c6ac',
     marginRight: 8,
   },
   radioCircleActive: {
-    borderColor: '#4CAF50',
-    backgroundColor: '#4CAF50',
+    borderColor: 'white',
+    backgroundColor: '#43c6ac',
   },
   radioLabel: {
     fontSize: 14,
-    color: '#333',
+    color: '#796f6fff',
   },
   checkboxGrid: {
     flexDirection: 'row',
@@ -616,16 +617,16 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: '#43c6ac',
     minWidth: '45%',
   },
   checkboxButtonActive: {
-    borderColor: '#4CAF50',
-    backgroundColor: '#E8F5E8',
+    borderColor: 'white',
+    backgroundColor: '#191645',
   },
   checkboxLabel: {
     fontSize: 14,
-    color: '#333',
+    color: '#796f6fff',
     marginLeft: 8,
   },
   customInputContainer: {
@@ -636,17 +637,18 @@ const styles = StyleSheet.create({
   },
   customInput: {
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: '#191645',
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    color:'white',
+    borderColor: '#43c6ac',
   },
   addButton: {
     padding: 12,
-    backgroundColor: '#E8F5E8',
+    backgroundColor: '#191645',
     borderRadius: 12,
   },
   tagContainer: {
@@ -658,7 +660,7 @@ const styles = StyleSheet.create({
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FF5722',
+    backgroundColor: '#a34c31ff',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
@@ -677,7 +679,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 20,
     borderTopWidth: 1,
-    borderTopColor: '#E0E0E0',
+    borderTopColor: '#43c6ac',
   },
   backButton: {
     paddingVertical: 12,
@@ -693,11 +695,11 @@ const styles = StyleSheet.create({
   nextButton: {
     paddingVertical: 12,
     paddingHorizontal: 24,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#43c6ac',
     borderRadius: 12,
   },
   completeButton: {
-    backgroundColor: '#2196F3',
+    backgroundColor: '#43c6ac',
   },
   nextButtonText: {
     fontSize: 16,
@@ -707,38 +709,38 @@ const styles = StyleSheet.create({
   calorieInfo: {
     marginTop: 24,
     padding: 16,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#191645',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: '#43c6ac',
   },
   calorieInfoTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#ffffffff',
     marginBottom: 8,
   },
   calorieInfoDescription: {
     fontSize: 14,
-    color: '#666',
+    color: '#e5e5e5',
     marginBottom: 12,
   },
   calculatedCalories: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F5E8',
+    backgroundColor: '#ffffffff',
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 12,
   },
   calculatedCaloriesLabel: {
     fontSize: 14,
-    color: '#4CAF50',
+    color: '#000000ff',
     fontWeight: '600',
   },
   calculatedCaloriesValue: {
     fontSize: 16,
-    color: '#4CAF50',
+    color: '#43c6ac',
     fontWeight: 'bold',
     marginLeft: 8,
   },

@@ -23,10 +23,10 @@ export const CustomBottomNav: React.FC<CustomBottomNavProps> = ({
   items,
   activeTab,
   onTabPress,
-  backgroundColor = "white",
-  activeBackgroundColor = "#f1e3ec",
-  iconColor = "#666",
-  activeIconColor = "#333",
+  backgroundColor = "#ffffffff",
+  activeBackgroundColor = "#43c6ac",
+  iconColor = "#191645",
+  activeIconColor = "#191645",
 }) => {
   return (
     <View style={[styles.bottomNav, { backgroundColor }]}>

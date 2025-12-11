@@ -622,7 +622,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         {/* Header */}
         <View style={styles.modalHeader}>
           <TouchableOpacity onPress={onClose}>
@@ -634,7 +634,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
 
         {/* Content */}
         {renderContent()}
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 };
@@ -644,7 +644,7 @@ export default AIFoodRecommendation;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "#191645",
   },
   modalHeader: {
     flexDirection: "row",
@@ -654,12 +654,12 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
+    borderBottomColor: "#43c6ac",
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#ffffffff",
   },
   loadingContainer: {
     flex: 1,
@@ -669,7 +669,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
-    color: "#666",
+    color: "#ffffffff",
     marginTop: 16,
     textAlign: "center",
   },
@@ -682,13 +682,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#333",
+    color: "#ffffffff",
     marginTop: 16,
     marginBottom: 8,
   },
   emptyDescription: {
     fontSize: 16,
-    color: "#666",
+    color: "#e5e5e5",
     textAlign: "center",
     marginBottom: 32,
   },
@@ -699,18 +699,18 @@ const styles = StyleSheet.create({
   setupTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#333",
+    color: "#ffffffff",
     marginBottom: 8,
   },
   setupDescription: {
     fontSize: 14,
-    color: "#666",
+    color: "#e5e5e5",
     textAlign: "center",
     marginBottom: 24,
     lineHeight: 20,
   },
   setupButton: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#43c6ac",
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 12,
@@ -724,7 +724,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   generateButton: {
-    backgroundColor: "#2196F3",
+    backgroundColor: "#43c6ac",
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 12,
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#333",
+    color: "#d78f8fff",
     marginBottom: 4,
   },
   headerSubtitle: {
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
   },
   profileText: {
     fontSize: 12,
-    color: "#4CAF50",
+    color: "#243725ff",
     fontWeight: "500",
   },
   recommendationsList: {

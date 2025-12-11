@@ -398,7 +398,7 @@ const MealsScreen = () => {
             style={styles.actionButton}
             onPress={handleAIRecommendations}
           >
-            <Ionicons name="bulb" size={20} color="#4CAF50" />
+            <Ionicons name="bulb" size={20} color="#191645" />
             <Text style={styles.actionText}>
               {!hasCompletedSetup ? "Complete Setup" : "AI Recommendations"}
             </Text>
@@ -411,7 +411,7 @@ const MealsScreen = () => {
               setShowCustomMealModal(true);
             }}
           >
-            <Ionicons name="add" size={20} color="#4CAF50" />
+            <Ionicons name="add" size={20} color="#191645" />
             <Text style={styles.actionText}>Add Custom Meal</Text>
           </TouchableOpacity>
         </View>
@@ -439,7 +439,7 @@ export default MealsScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "#ffffffff",
   },
   loadingContainer: {
     flex: 1,
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
-    color: "#666",
+    color: "#000000ff",
     marginTop: 16,
   },
   header: {
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#333",
+    color: "#000000ff",
   },
   headerActions: {
     flexDirection: "row",
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   nutritionSummary: {
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     marginHorizontal: 20,
     marginBottom: 20,
     borderRadius: 16,
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
   summaryTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#ffffffff",
     marginBottom: 16,
   },
   summaryGrid: {
@@ -495,23 +495,23 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 12,
-    color: "#666",
+    color: "#ffffffff",
     marginBottom: 4,
   },
   summaryValue: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#333",
+    color: "#ffffffff",
   },
   targetInfo: {
     marginTop: 16,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: "#F0F0F0",
+    borderTopColor: "#43c6ac",
   },
   targetLabel: {
     fontSize: 14,
-    color: "#666",
+    color: "#e5e5e5",
     marginBottom: 8,
   },
   progressBar: {
@@ -531,11 +531,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#000000ff",
     marginBottom: 16,
   },
   mealItem: {
-    backgroundColor: "white",
+    backgroundColor: "#191645",
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -552,11 +552,11 @@ const styles = StyleSheet.create({
   mealTitle: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#333",
+    color: "#ffffffff",
   },
   mealTime: {
     fontSize: 12,
-    color: "#666",
+    color: "#b7b4e1ff",
     marginTop: 2,
   },
   mealActions: {
@@ -572,13 +572,13 @@ const styles = StyleSheet.create({
   },
   foodInfo: {
     borderTopWidth: 1,
-    borderTopColor: "#F0F0F0",
+    borderTopColor: "#43c6ac",
     paddingTop: 12,
   },
   foodName: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#333",
+    color: "#ffffffff",
     marginBottom: 8,
   },
   nutritionRow: {
@@ -588,22 +588,22 @@ const styles = StyleSheet.create({
   },
   nutritionText: {
     fontSize: 12,
-    color: "#666",
+    color: "#e5e5e5",
   },
   emptyMeal: {
     borderTopWidth: 1,
-    borderTopColor: "#F0F0F0",
+    borderTopColor: "red",
     paddingTop: 12,
     alignItems: "center",
   },
   emptyText: {
     fontSize: 14,
-    color: "#999",
+    color: "#ffffffff",
     marginBottom: 4,
   },
   emptySubtext: {
     fontSize: 12,
-    color: "#CCC",
+    color: "#e5e5e5",
   },
   quickActions: {
     flexDirection: "column",
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E8F5E8",
+    backgroundColor: "#43c6ac",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 12,
@@ -625,13 +625,13 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "center",
     fontSize: 14,
-    color: "#4CAF50",
+    color: "#ffffffff",
     fontWeight: "600",
   },
   // Modal styles
   modalContainer: {
     flex: 1,
-    backgroundColor: "#f1e3ec",
+    backgroundColor: "white",
   },
   modalHeader: {
     flexDirection: "row",
@@ -641,12 +641,12 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E0",
+    borderBottomColor: "#43c6ac",
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: "#000000ff",
   },
   modalContent: {
     flex: 1,
@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#333",
+    color: "#000000ff",
     marginBottom: 8,
   },
   textInput: {
@@ -669,14 +669,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: "#E0E0E0",
+    borderColor: "#43c6ac",
   },
   nutritionInputs: {
     flexDirection: "row",
     gap: 12,
   },
   addCustomButton: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#191645",
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: "center",
