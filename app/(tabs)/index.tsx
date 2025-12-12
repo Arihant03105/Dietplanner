@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
     paddingTop: 16,
-    paddingBottom: 24,
+    paddingBottom: 10,
   },
   dateContainer: {
     flexDirection: "row",
@@ -235,10 +235,11 @@ const styles = StyleSheet.create({
   },
   greetingContainer: {
     paddingHorizontal: 24,
-    marginBottom: 36,
+    marginBottom: 30,
   },
   greetingText: {
-    fontSize: 26,
+    fontSize: 26, 
+    marginTop:0,
     color: "black",
     fontWeight: "300",
   },
