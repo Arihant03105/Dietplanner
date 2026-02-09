@@ -47,13 +47,13 @@ class GeminiService {
   async generateMealRecommendations(
     personalInfo: PersonalInfo,
     mealType: string,
-    currentMeals: any[] = []
+    currentMeals: any[] = [],
   ): Promise<FoodItem[]> {
     try {
       // Check if API key is set
       if (!this.apiKey || !this.model) {
         throw new Error(
-          "API key not configured. Please set your Gemini API key in Settings."
+          "API key not configured. Please set your Gemini API key in Settings.",
         );
       }
 
@@ -81,7 +81,7 @@ class GeminiService {
           error.message.includes("quota exceeded")
         ) {
           throw new Error(
-            "AI service is currently busy. Please try again in a few minutes, or use fallback recommendations."
+            "AI service is currently busy. Please try again in a few minutes, or use fallback recommendations.",
           );
         }
       }
@@ -94,7 +94,7 @@ class GeminiService {
   private buildPrompt(
     personalInfo: PersonalInfo,
     mealType: string,
-    currentMeals: any[]
+    currentMeals: any[],
   ): string {
     const currentNutrition = this.calculateCurrentNutrition(currentMeals);
     const remainingCalories =
@@ -204,7 +204,7 @@ Only return the JSON array, no additional text.`;
         }
         return total;
       },
-      { calories: 0, protein: 0, carbs: 0, fat: 0 }
+      { calories: 0, protein: 0, carbs: 0, fat: 0 },
     );
   }
 

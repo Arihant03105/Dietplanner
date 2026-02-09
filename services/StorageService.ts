@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from "expo-secure-store";
 
 interface PersonalInfo {
   name: string;
@@ -23,12 +23,12 @@ interface Meal {
 
 class StorageService {
   private static instance: StorageService;
-  
+
   // Storage keys
-  private readonly PERSONAL_INFO_KEY = 'personal_info';
-  private readonly MEALS_KEY = 'meals_data';
-  private readonly GEMINI_API_KEY = 'gemini_api_key';
-  private readonly FIRST_TIME_USER = 'first_time_user';
+  private readonly PERSONAL_INFO_KEY = "personal_info";
+  private readonly MEALS_KEY = "meals_data";
+  private readonly GEMINI_API_KEY = "gemini_api_key";
+  private readonly FIRST_TIME_USER = "first_time_user";
 
   private constructor() {}
 
@@ -42,9 +42,12 @@ class StorageService {
   // Personal Information Storage
   async savePersonalInfo(personalInfo: PersonalInfo): Promise<void> {
     try {
-      await SecureStore.setItemAsync(this.PERSONAL_INFO_KEY, JSON.stringify(personalInfo));
+      await SecureStore.setItemAsync(
+        this.PERSONAL_INFO_KEY,
+        JSON.stringify(personalInfo),
+      );
     } catch (error) {
-      console.error('Error saving personal info:', error);
+      console.error("Error saving personal info:", error);
     }
   }
 
@@ -53,7 +56,7 @@ class StorageService {
       const data = await SecureStore.getItemAsync(this.PERSONAL_INFO_KEY);
       return data ? JSON.parse(data) : null;
     } catch (error) {
-      console.error('Error getting personal info:', error);
+      console.error("Error getting personal info:", error);
       return null;
     }
   }
@@ -62,7 +65,7 @@ class StorageService {
     try {
       await SecureStore.deleteItemAsync(this.PERSONAL_INFO_KEY);
     } catch (error) {
-      console.error('Error clearing personal info:', error);
+      console.error("Error clearing personal info:", error);
     }
   }
 
@@ -71,7 +74,7 @@ class StorageService {
     try {
       await SecureStore.setItemAsync(this.MEALS_KEY, JSON.stringify(meals));
     } catch (error) {
-      console.error('Error saving meals:', error);
+      console.error("Error saving meals:", error);
     }
   }
 
@@ -80,7 +83,7 @@ class StorageService {
       const data = await SecureStore.getItemAsync(this.MEALS_KEY);
       return data ? JSON.parse(data) : null;
     } catch (error) {
-      console.error('Error getting meals:', error);
+      console.error("Error getting meals:", error);
       return null;
     }
   }
@@ -89,7 +92,7 @@ class StorageService {
     try {
       await SecureStore.deleteItemAsync(this.MEALS_KEY);
     } catch (error) {
-      console.error('Error clearing meals:', error);
+      console.error("Error clearing meals:", error);
     }
   }
 
@@ -98,7 +101,7 @@ class StorageService {
     try {
       await SecureStore.setItemAsync(this.GEMINI_API_KEY, apiKey);
     } catch (error) {
-      console.error('Error saving Gemini API key:', error);
+      console.error("Error saving Gemini API key:", error);
     }
   }
 
@@ -106,7 +109,7 @@ class StorageService {
     try {
       return await SecureStore.getItemAsync(this.GEMINI_API_KEY);
     } catch (error) {
-      console.error('Error getting Gemini API key:', error);
+      console.error("Error getting Gemini API key:", error);
       return null;
     }
   }
@@ -115,16 +118,19 @@ class StorageService {
     try {
       await SecureStore.deleteItemAsync(this.GEMINI_API_KEY);
     } catch (error) {
-      console.error('Error clearing Gemini API key:', error);
+      console.error("Error clearing Gemini API key:", error);
     }
   }
 
   // First Time User Flag
   async setFirstTimeUser(isFirstTime: boolean): Promise<void> {
     try {
-      await SecureStore.setItemAsync(this.FIRST_TIME_USER, JSON.stringify(isFirstTime));
+      await SecureStore.setItemAsync(
+        this.FIRST_TIME_USER,
+        JSON.stringify(isFirstTime),
+      );
     } catch (error) {
-      console.error('Error setting first time user flag:', error);
+      console.error("Error setting first time user flag:", error);
     }
   }
 
@@ -133,7 +139,7 @@ class StorageService {
       const data = await SecureStore.getItemAsync(this.FIRST_TIME_USER);
       return data ? JSON.parse(data) : true;
     } catch (error) {
-      console.error('Error getting first time user flag:', error);
+      console.error("Error getting first time user flag:", error);
       return true;
     }
   }
@@ -148,7 +154,7 @@ class StorageService {
         SecureStore.deleteItemAsync(this.FIRST_TIME_USER),
       ]);
     } catch (error) {
-      console.error('Error clearing all data:', error);
+      console.error("Error clearing all data:", error);
     }
   }
 
@@ -171,7 +177,7 @@ class StorageService {
         hasApiKey: !!apiKey,
       };
     } catch (error) {
-      console.error('Error exporting data:', error);
+      console.error("Error exporting data:", error);
       return {
         personalInfo: null,
         meals: null,
@@ -203,7 +209,7 @@ class StorageService {
 
       await Promise.all(promises);
     } catch (error) {
-      console.error('Error importing data:', error);
+      console.error("Error importing data:", error);
     }
   }
 
@@ -213,7 +219,7 @@ class StorageService {
       const personalInfo = await this.getPersonalInfo();
       return !!personalInfo;
     } catch (error) {
-      console.error('Error checking setup completion:', error);
+      console.error("Error checking setup completion:", error);
       return false;
     }
   }
@@ -240,7 +246,7 @@ class StorageService {
         isFirstTime,
       };
     } catch (error) {
-      console.error('Error getting storage stats:', error);
+      console.error("Error getting storage stats:", error);
       return {
         hasPersonalInfo: false,
         hasMeals: false,
@@ -251,4 +257,4 @@ class StorageService {
   }
 }
 
-export default StorageService.getInstance(); 
+export default StorageService.getInstance();

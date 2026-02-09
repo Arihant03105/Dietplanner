@@ -84,7 +84,7 @@ const SettingsScreen = () => {
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -104,7 +104,7 @@ const SettingsScreen = () => {
                 "Clearing Data...",
                 "Please wait while we clear all localStorage data.",
                 [],
-                { cancelable: false }
+                { cancelable: false },
               );
 
               // Clear all data from localStorage
@@ -129,19 +129,19 @@ const SettingsScreen = () => {
                       // Optionally navigate to home or show setup screen
                     },
                   },
-                ]
+                ],
               );
             } catch (error) {
               console.error("Error clearing all data:", error);
               Alert.alert(
                 "Error",
                 "Failed to clear all data. Please try again.",
-                [{ text: "OK" }]
+                [{ text: "OK" }],
               );
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -289,7 +289,6 @@ const SettingsScreen = () => {
             onSwitchChange={setNotificationsEnabled}
             showArrow={false}
           />
-      
         </View>
 
         {/* Data Management */}
@@ -318,46 +317,45 @@ const SettingsScreen = () => {
         </View>
 
         {/* Storage Statistics */}
-    
-          <Text style={styles.sectionTitle}>Storage Statistics</Text>
-          <View style={styles.statsContainer}>
-            <View style={styles.statItem}>
-              <Text style={styles.statLabel}>Personal Info</Text>
-              <Text
-                style={[
-                  styles.statValue,
-                  {
-                    color: storageStats.hasPersonalInfo ? "#43c6ac" : "#FF5722",
-                  },
-                ]}
-              >
-                {storageStats.hasPersonalInfo ? "Saved" : "Not Set"}
-              </Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={styles.statLabel}>Meals</Text>
-              <Text
-                style={[
-                  styles.statValue,
-                  { color: storageStats.hasMeals ? "#43c6ac" : "#FF5722" },
-                ]}
-              >
-                {storageStats.hasMeals ? "Saved" : "None"}
-              </Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={styles.statLabel}>API Key</Text>
-              <Text
-                style={[
-                  styles.statValue,
-                  { color: storageStats.hasApiKey ? "#43c6ac" : "#FF5722" },
-                ]}
-              >
-                {storageStats.hasApiKey ? "Configured" : "Not Set"}
-              </Text>
-            </View>
-          </View>
 
+        <Text style={styles.sectionTitle}>Storage Statistics</Text>
+        <View style={styles.statsContainer}>
+          <View style={styles.statItem}>
+            <Text style={styles.statLabel}>Personal Info</Text>
+            <Text
+              style={[
+                styles.statValue,
+                {
+                  color: storageStats.hasPersonalInfo ? "#43c6ac" : "#FF5722",
+                },
+              ]}
+            >
+              {storageStats.hasPersonalInfo ? "Saved" : "Not Set"}
+            </Text>
+          </View>
+          <View style={styles.statItem}>
+            <Text style={styles.statLabel}>Meals</Text>
+            <Text
+              style={[
+                styles.statValue,
+                { color: storageStats.hasMeals ? "#43c6ac" : "#FF5722" },
+              ]}
+            >
+              {storageStats.hasMeals ? "Saved" : "None"}
+            </Text>
+          </View>
+          <View style={styles.statItem}>
+            <Text style={styles.statLabel}>API Key</Text>
+            <Text
+              style={[
+                styles.statValue,
+                { color: storageStats.hasApiKey ? "#43c6ac" : "#FF5722" },
+              ]}
+            >
+              {storageStats.hasApiKey ? "Configured" : "Not Set"}
+            </Text>
+          </View>
+        </View>
 
         {/* Danger Zone */}
         <View style={styles.section}>
@@ -376,7 +374,7 @@ const SettingsScreen = () => {
           >
             <View style={styles.dangerButtonContent}>
               <Ionicons name="trash" size={24} color="#43c6ca" />
-              
+
               <View style={styles.dangerButtonText}>
                 <Text style={styles.dangerButtonTitle}>
                   Clear All localStorage
@@ -484,7 +482,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     borderRadius: 12,
     padding: 16,
-    marginBottom:15,
+    marginBottom: 15,
   },
   statItem: {
     flexDirection: "row",
@@ -551,7 +549,7 @@ const styles = StyleSheet.create({
   textInput: {
     backgroundColor: "white",
     borderRadius: 12,
-    color:"black",
+    color: "black",
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,

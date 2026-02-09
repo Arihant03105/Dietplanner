@@ -87,7 +87,7 @@ const MealsScreen = () => {
       [
         { text: "Cancel", style: "cancel" },
         { text: "Clear All", style: "destructive", onPress: clearAllMeals },
-      ]
+      ],
     );
   };
 
@@ -109,7 +109,7 @@ const MealsScreen = () => {
         calories,
         protein,
         carbs,
-        fat
+        fat,
       );
       setShowCustomMealModal(false);
       setSelectedMealId(null);
@@ -134,7 +134,7 @@ const MealsScreen = () => {
             text: "Complete Setup",
             onPress: () => setShowAIRecommendations(true),
           },
-        ]
+        ],
       );
       return;
     }
@@ -151,7 +151,7 @@ const MealsScreen = () => {
               // Navigate to settings
             },
           },
-        ]
+        ],
       );
       return;
     }
@@ -246,7 +246,7 @@ const MealsScreen = () => {
                     (totalNutrition.calories /
                       parseInt(personalInfo.targetCalories)) *
                       100,
-                    100
+                    100,
                   )}%`,
                 },
               ]}

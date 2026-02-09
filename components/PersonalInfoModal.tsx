@@ -1,16 +1,15 @@
-import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import React, { useState } from "react";
 import {
-    Alert,
-    Modal,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native";
 
 interface PersonalInfo {
   name: string;
@@ -38,54 +37,66 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
-    name: '',
-    age: '',
-    gender: '',
-    weight: '',
-    height: '',
-    activityLevel: '',
-    goal: '',
+    name: "",
+    age: "",
+    gender: "",
+    weight: "",
+    height: "",
+    activityLevel: "",
+    goal: "",
     dietaryRestrictions: [],
     allergies: [],
-    targetCalories: '', // This will be calculated automatically
+    targetCalories: "", // This will be calculated automatically
   });
 
-  const [dietaryRestrictionInput, setDietaryRestrictionInput] = useState('');
-  const [allergyInput, setAllergyInput] = useState('');
+  const [dietaryRestrictionInput, setDietaryRestrictionInput] = useState("");
+  const [allergyInput, setAllergyInput] = useState("");
 
   const steps = [
-    'Basic Info',
-    'Physical Stats',
-    'Activity & Goals',
-    'Dietary Preferences',
+    "Basic Info",
+    "Physical Stats",
+    "Activity & Goals",
+    "Dietary Preferences",
   ];
 
   const activityLevels = [
-    { label: 'Sedentary (little or no exercise)', value: 'sedentary' },
-    { label: 'Lightly active (light exercise 1-3 days/week)', value: 'lightly_active' },
-    { label: 'Moderately active (moderate exercise 3-5 days/week)', value: 'moderately_active' },
-    { label: 'Very active (hard exercise 6-7 days/week)', value: 'very_active' },
-    { label: 'Extremely active (very hard exercise, physical job)', value: 'extremely_active' },
+    { label: "Sedentary (little or no exercise)", value: "sedentary" },
+    {
+      label: "Lightly active (light exercise 1-3 days/week)",
+      value: "lightly_active",
+    },
+    {
+      label: "Moderately active (moderate exercise 3-5 days/week)",
+      value: "moderately_active",
+    },
+    {
+      label: "Very active (hard exercise 6-7 days/week)",
+      value: "very_active",
+    },
+    {
+      label: "Extremely active (very hard exercise, physical job)",
+      value: "extremely_active",
+    },
   ];
 
   const goals = [
-    { label: 'Lose Weight', value: 'lose_weight' },
-    { label: 'Maintain Weight', value: 'maintain_weight' },
-    { label: 'Gain Weight', value: 'gain_weight' },
-    { label: 'Build Muscle', value: 'build_muscle' },
-    { label: 'Improve Health', value: 'improve_health' },
+    { label: "Lose Weight", value: "lose_weight" },
+    { label: "Maintain Weight", value: "maintain_weight" },
+    { label: "Gain Weight", value: "gain_weight" },
+    { label: "Build Muscle", value: "build_muscle" },
+    { label: "Improve Health", value: "improve_health" },
   ];
 
   const dietaryRestrictions = [
-    'Vegetarian',
-    'Vegan',
-    'Gluten-Free',
-    'Dairy-Free',
-    'Keto',
-    'Paleo',
-    'Mediterranean',
-    'Low-Carb',
-    'Low-Fat',
+    "Vegetarian",
+    "Vegan",
+    "Gluten-Free",
+    "Dairy-Free",
+    "Keto",
+    "Paleo",
+    "Mediterranean",
+    "Low-Carb",
+    "Low-Fat",
   ];
 
   const handleNext = () => {
@@ -104,20 +115,26 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
 
   const handleComplete = () => {
     // Validate required fields
-    if (!personalInfo.name || !personalInfo.age || !personalInfo.gender || 
-        !personalInfo.weight || !personalInfo.height || !personalInfo.activityLevel || 
-        !personalInfo.goal) {
-      Alert.alert('Missing Information', 'Please fill in all required fields.');
+    if (
+      !personalInfo.name ||
+      !personalInfo.age ||
+      !personalInfo.gender ||
+      !personalInfo.weight ||
+      !personalInfo.height ||
+      !personalInfo.activityLevel ||
+      !personalInfo.goal
+    ) {
+      Alert.alert("Missing Information", "Please fill in all required fields.");
       return;
     }
 
     // Always calculate target calories automatically
     const calculatedCalories = calculateTargetCalories();
-    const finalPersonalInfo = { 
-      ...personalInfo, 
-      targetCalories: calculatedCalories.toString() 
+    const finalPersonalInfo = {
+      ...personalInfo,
+      targetCalories: calculatedCalories.toString(),
     };
-    
+
     onComplete(finalPersonalInfo);
   };
 
@@ -125,11 +142,11 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
     const age = parseInt(personalInfo.age);
     const weight = parseFloat(personalInfo.weight);
     const height = parseFloat(personalInfo.height);
-    
+
     // Basic BMR calculation (Mifflin-St Jeor Equation)
     let bmr = 10 * weight + 6.25 * height - 5 * age;
-    bmr = personalInfo.gender === 'male' ? bmr + 5 : bmr - 161;
-    
+    bmr = personalInfo.gender === "male" ? bmr + 5 : bmr - 161;
+
     // Activity multiplier
     const activityMultipliers = {
       sedentary: 1.2,
@@ -138,60 +155,67 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
       very_active: 1.725,
       extremely_active: 1.9,
     };
-    
-    let tdee = bmr * activityMultipliers[personalInfo.activityLevel as keyof typeof activityMultipliers];
-    
+
+    let tdee =
+      bmr *
+      activityMultipliers[
+        personalInfo.activityLevel as keyof typeof activityMultipliers
+      ];
+
     // Goal adjustment
     switch (personalInfo.goal) {
-      case 'lose_weight':
+      case "lose_weight":
         tdee -= 500; // 500 calorie deficit
         break;
-      case 'gain_weight':
+      case "gain_weight":
         tdee += 300; // 300 calorie surplus
         break;
-      case 'build_muscle':
+      case "build_muscle":
         tdee += 200; // 200 calorie surplus
         break;
     }
-    
+
     return Math.round(tdee);
   };
 
   const toggleDietaryRestriction = (restriction: string) => {
-    setPersonalInfo(prev => ({
+    setPersonalInfo((prev) => ({
       ...prev,
       dietaryRestrictions: prev.dietaryRestrictions.includes(restriction)
-        ? prev.dietaryRestrictions.filter(r => r !== restriction)
+        ? prev.dietaryRestrictions.filter((r) => r !== restriction)
         : [...prev.dietaryRestrictions, restriction],
     }));
   };
 
   const toggleAllergy = (allergy: string) => {
-    setPersonalInfo(prev => ({
+    setPersonalInfo((prev) => ({
       ...prev,
       allergies: prev.allergies.includes(allergy)
-        ? prev.allergies.filter(a => a !== allergy)
+        ? prev.allergies.filter((a) => a !== allergy)
         : [...prev.allergies, allergy],
     }));
   };
 
   const addCustomDietaryRestriction = () => {
     if (dietaryRestrictionInput.trim()) {
-      setPersonalInfo(prev => ({
+      setPersonalInfo((prev) => ({
         ...prev,
-        dietaryRestrictions: [...prev.dietaryRestrictions, dietaryRestrictionInput.trim()],
+        dietaryRestrictions: [
+          ...prev.dietaryRestrictions,
+          dietaryRestrictionInput.trim(),
+        ],
       }));
-      setDietaryRestrictionInput('');
+      setDietaryRestrictionInput("");
     }
   };
 
   const addCustomAllergy = () => {
     if (allergyInput.trim()) {
-      setPersonalInfo(prev => ({
+      setPersonalInfo((prev) => ({
         ...prev,
         allergies: [...prev.allergies, allergyInput.trim()],
       }));
-      setAllergyInput('');
+      setAllergyInput("");
     }
   };
 
@@ -201,14 +225,18 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
         return (
           <View style={styles.stepContainer}>
             <Text style={styles.stepTitle}>Basic Information</Text>
-            <Text style={styles.stepDescription}>Let's start with some basic details about you.</Text>
-            
+            <Text style={styles.stepDescription}>
+              Let's start with some basic details about you.
+            </Text>
+
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Name *</Text>
               <TextInput
                 style={styles.textInput}
                 value={personalInfo.name}
-                onChangeText={(text) => setPersonalInfo(prev => ({ ...prev, name: text }))}
+                onChangeText={(text) =>
+                  setPersonalInfo((prev) => ({ ...prev, name: text }))
+                }
                 placeholder="Enter your name"
               />
             </View>
@@ -218,7 +246,9 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
               <TextInput
                 style={styles.textInput}
                 value={personalInfo.age}
-                onChangeText={(text) => setPersonalInfo(prev => ({ ...prev, age: text }))}
+                onChangeText={(text) =>
+                  setPersonalInfo((prev) => ({ ...prev, age: text }))
+                }
                 placeholder="Enter your age"
                 keyboardType="numeric"
               />
@@ -230,27 +260,38 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                 <TouchableOpacity
                   style={[
                     styles.radioButton,
-                    personalInfo.gender === 'male' && styles.radioButtonActive,
+                    personalInfo.gender === "male" && styles.radioButtonActive,
                   ]}
-                  onPress={() => setPersonalInfo(prev => ({ ...prev, gender: 'male' }))}
+                  onPress={() =>
+                    setPersonalInfo((prev) => ({ ...prev, gender: "male" }))
+                  }
                 >
-                  <View style={[
-                    styles.radioCircle,
-                    personalInfo.gender === 'male' && styles.radioCircleActive,
-                  ]} />
+                  <View
+                    style={[
+                      styles.radioCircle,
+                      personalInfo.gender === "male" &&
+                        styles.radioCircleActive,
+                    ]}
+                  />
                   <Text style={styles.radioLabel}>Male</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
                     styles.radioButton,
-                    personalInfo.gender === 'female' && styles.radioButtonActive,
+                    personalInfo.gender === "female" &&
+                      styles.radioButtonActive,
                   ]}
-                  onPress={() => setPersonalInfo(prev => ({ ...prev, gender: 'female' }))}
+                  onPress={() =>
+                    setPersonalInfo((prev) => ({ ...prev, gender: "female" }))
+                  }
                 >
-                  <View style={[
-                    styles.radioCircle,
-                    personalInfo.gender === 'female' && styles.radioCircleActive,
-                  ]} />
+                  <View
+                    style={[
+                      styles.radioCircle,
+                      personalInfo.gender === "female" &&
+                        styles.radioCircleActive,
+                    ]}
+                  />
                   <Text style={styles.radioLabel}>Female</Text>
                 </TouchableOpacity>
               </View>
@@ -262,14 +303,18 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
         return (
           <View style={styles.stepContainer}>
             <Text style={styles.stepTitle}>Physical Statistics</Text>
-            <Text style={styles.stepDescription}>Help us understand your current physical stats.</Text>
-            
+            <Text style={styles.stepDescription}>
+              Help us understand your current physical stats.
+            </Text>
+
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Weight (kg) *</Text>
               <TextInput
                 style={styles.textInput}
                 value={personalInfo.weight}
-                onChangeText={(text) => setPersonalInfo(prev => ({ ...prev, weight: text }))}
+                onChangeText={(text) =>
+                  setPersonalInfo((prev) => ({ ...prev, weight: text }))
+                }
                 placeholder="Enter your weight in kg"
                 keyboardType="numeric"
               />
@@ -280,7 +325,9 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
               <TextInput
                 style={styles.textInput}
                 value={personalInfo.height}
-                onChangeText={(text) => setPersonalInfo(prev => ({ ...prev, height: text }))}
+                onChangeText={(text) =>
+                  setPersonalInfo((prev) => ({ ...prev, height: text }))
+                }
                 placeholder="Enter your height in cm"
                 keyboardType="numeric"
               />
@@ -292,8 +339,10 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
         return (
           <View style={styles.stepContainer}>
             <Text style={styles.stepTitle}>Activity Level & Goals</Text>
-            <Text style={styles.stepDescription}>Tell us about your activity level and what you want to achieve.</Text>
-            
+            <Text style={styles.stepDescription}>
+              Tell us about your activity level and what you want to achieve.
+            </Text>
+
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Activity Level *</Text>
               {activityLevels.map((level) => (
@@ -301,14 +350,23 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                   key={level.value}
                   style={[
                     styles.radioButton,
-                    personalInfo.activityLevel === level.value && styles.radioButtonActive,
+                    personalInfo.activityLevel === level.value &&
+                      styles.radioButtonActive,
                   ]}
-                  onPress={() => setPersonalInfo(prev => ({ ...prev, activityLevel: level.value }))}
+                  onPress={() =>
+                    setPersonalInfo((prev) => ({
+                      ...prev,
+                      activityLevel: level.value,
+                    }))
+                  }
                 >
-                  <View style={[
-                    styles.radioCircle,
-                    personalInfo.activityLevel === level.value && styles.radioCircleActive,
-                  ]} />
+                  <View
+                    style={[
+                      styles.radioCircle,
+                      personalInfo.activityLevel === level.value &&
+                        styles.radioCircleActive,
+                    ]}
+                  />
                   <Text style={styles.radioLabel}>{level.label}</Text>
                 </TouchableOpacity>
               ))}
@@ -321,14 +379,20 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                   key={goal.value}
                   style={[
                     styles.radioButton,
-                    personalInfo.goal === goal.value && styles.radioButtonActive,
+                    personalInfo.goal === goal.value &&
+                      styles.radioButtonActive,
                   ]}
-                  onPress={() => setPersonalInfo(prev => ({ ...prev, goal: goal.value }))}
+                  onPress={() =>
+                    setPersonalInfo((prev) => ({ ...prev, goal: goal.value }))
+                  }
                 >
-                  <View style={[
-                    styles.radioCircle,
-                    personalInfo.goal === goal.value && styles.radioCircleActive,
-                  ]} />
+                  <View
+                    style={[
+                      styles.radioCircle,
+                      personalInfo.goal === goal.value &&
+                        styles.radioCircleActive,
+                    ]}
+                  />
                   <Text style={styles.radioLabel}>{goal.label}</Text>
                 </TouchableOpacity>
               ))}
@@ -337,17 +401,24 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
             <View style={styles.calorieInfo}>
               <Text style={styles.calorieInfoTitle}>Target Calories</Text>
               <Text style={styles.calorieInfoDescription}>
-                Your daily calorie target will be automatically calculated based on your age, gender, weight, height, activity level, and goal.
+                Your daily calorie target will be automatically calculated based
+                on your age, gender, weight, height, activity level, and goal.
               </Text>
-              {personalInfo.age && personalInfo.gender && personalInfo.weight && 
-               personalInfo.height && personalInfo.activityLevel && personalInfo.goal && (
-                <View style={styles.calculatedCalories}>
-                  <Text style={styles.calculatedCaloriesLabel}>Estimated Daily Target:</Text>
-                  <Text style={styles.calculatedCaloriesValue}>
-                    {calculateTargetCalories()} calories
-                  </Text>
-                </View>
-              )}
+              {personalInfo.age &&
+                personalInfo.gender &&
+                personalInfo.weight &&
+                personalInfo.height &&
+                personalInfo.activityLevel &&
+                personalInfo.goal && (
+                  <View style={styles.calculatedCalories}>
+                    <Text style={styles.calculatedCaloriesLabel}>
+                      Estimated Daily Target:
+                    </Text>
+                    <Text style={styles.calculatedCaloriesValue}>
+                      {calculateTargetCalories()} calories
+                    </Text>
+                  </View>
+                )}
             </View>
           </View>
         );
@@ -356,8 +427,10 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
         return (
           <View style={styles.stepContainer}>
             <Text style={styles.stepTitle}>Dietary Preferences</Text>
-            <Text style={styles.stepDescription}>Let us know about any dietary restrictions or allergies.</Text>
-            
+            <Text style={styles.stepDescription}>
+              Let us know about any dietary restrictions or allergies.
+            </Text>
+
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Dietary Restrictions</Text>
               <View style={styles.checkboxGrid}>
@@ -366,20 +439,29 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                     key={restriction}
                     style={[
                       styles.checkboxButton,
-                      personalInfo.dietaryRestrictions.includes(restriction) && styles.checkboxButtonActive,
+                      personalInfo.dietaryRestrictions.includes(restriction) &&
+                        styles.checkboxButtonActive,
                     ]}
                     onPress={() => toggleDietaryRestriction(restriction)}
                   >
                     <Ionicons
-                      name={personalInfo.dietaryRestrictions.includes(restriction) ? 'checkmark-circle' : 'ellipse-outline'}
+                      name={
+                        personalInfo.dietaryRestrictions.includes(restriction)
+                          ? "checkmark-circle"
+                          : "ellipse-outline"
+                      }
                       size={20}
-                      color={personalInfo.dietaryRestrictions.includes(restriction) ? '#43c6ac' : '#796f6fff'}
+                      color={
+                        personalInfo.dietaryRestrictions.includes(restriction)
+                          ? "#43c6ac"
+                          : "#796f6fff"
+                      }
                     />
                     <Text style={styles.checkboxLabel}>{restriction}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
-              
+
               <View style={styles.customInputContainer}>
                 <TextInput
                   style={styles.customInput}
@@ -387,7 +469,10 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                   onChangeText={setDietaryRestrictionInput}
                   placeholder="Add custom restriction"
                 />
-                <TouchableOpacity style={styles.addButton} onPress={addCustomDietaryRestriction}>
+                <TouchableOpacity
+                  style={styles.addButton}
+                  onPress={addCustomDietaryRestriction}
+                >
                   <Ionicons name="add" size={20} color="#43c6ac" />
                 </TouchableOpacity>
               </View>
@@ -402,11 +487,14 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
                   onChangeText={setAllergyInput}
                   placeholder="Add allergy"
                 />
-                <TouchableOpacity style={styles.addButton} onPress={addCustomAllergy}>
+                <TouchableOpacity
+                  style={styles.addButton}
+                  onPress={addCustomAllergy}
+                >
                   <Ionicons name="add" size={20} color="#43c6ac" />
                 </TouchableOpacity>
               </View>
-              
+
               {personalInfo.allergies.length > 0 && (
                 <View style={styles.tagContainer}>
                   {personalInfo.allergies.map((allergy, index) => (
@@ -483,7 +571,7 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
             onPress={handleNext}
           >
             <Text style={styles.nextButtonText}>
-              {currentStep === steps.length - 1 ? 'Complete' : 'Next'}
+              {currentStep === steps.length - 1 ? "Complete" : "Next"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -495,22 +583,22 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffffff',
+    backgroundColor: "#ffffffff",
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#43c6ac',
+    borderBottomColor: "#43c6ac",
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000000ff',
+    fontWeight: "bold",
+    color: "#000000ff",
   },
   progressContainer: {
     paddingHorizontal: 20,
@@ -518,19 +606,19 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 4,
-    backgroundColor: '#191645',
+    backgroundColor: "#191645",
     borderRadius: 2,
     marginBottom: 8,
   },
   progressFill: {
-    height: '100%',
-    backgroundColor: '#43c6ac',
+    height: "100%",
+    backgroundColor: "#43c6ac",
     borderRadius: 2,
   },
   progressText: {
     fontSize: 12,
-    color: '#000000ff',
-    textAlign: 'center',
+    color: "#000000ff",
+    textAlign: "center",
   },
   content: {
     flex: 1,
@@ -541,13 +629,13 @@ const styles = StyleSheet.create({
   },
   stepTitle: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000000ff',
+    fontWeight: "bold",
+    color: "#000000ff",
     marginBottom: 8,
   },
   stepDescription: {
     fontSize: 16,
-    color: '#000000ff',
+    color: "#000000ff",
     marginBottom: 24,
   },
   inputGroup: {
@@ -555,195 +643,195 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#000000ff',
+    fontWeight: "600",
+    color: "#000000ff",
     marginBottom: 8,
   },
   textInput: {
-    backgroundColor: '#191645',
-    color:'white',
+    backgroundColor: "#191645",
+    color: "white",
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: '#43c6ac',
+    borderColor: "#43c6ac",
   },
   radioGroup: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 16,
   },
   radioButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingVertical: 12,
     paddingHorizontal: 16,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#43c6ac',
+    borderColor: "#43c6ac",
     flex: 1,
   },
   radioButtonActive: {
-    borderColor: '#43c6ac',
-    backgroundColor: '#191645',
+    borderColor: "#43c6ac",
+    backgroundColor: "#191645",
   },
   radioCircle: {
     width: 20,
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#43c6ac',
+    borderColor: "#43c6ac",
     marginRight: 8,
   },
   radioCircleActive: {
-    borderColor: 'white',
-    backgroundColor: '#43c6ac',
+    borderColor: "white",
+    backgroundColor: "#43c6ac",
   },
   radioLabel: {
     fontSize: 14,
-    color: '#796f6fff',
+    color: "#796f6fff",
   },
   checkboxGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   checkboxButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#43c6ac',
-    minWidth: '45%',
+    borderColor: "#43c6ac",
+    minWidth: "45%",
   },
   checkboxButtonActive: {
-    borderColor: 'white',
-    backgroundColor: '#191645',
+    borderColor: "white",
+    backgroundColor: "#191645",
   },
   checkboxLabel: {
     fontSize: 14,
-    color: '#796f6fff',
+    color: "#796f6fff",
     marginLeft: 8,
   },
   customInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: 12,
     gap: 8,
   },
   customInput: {
     flex: 1,
-    backgroundColor: '#191645',
+    backgroundColor: "#191645",
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
     borderWidth: 1,
-    color:'white',
-    borderColor: '#43c6ac',
+    color: "white",
+    borderColor: "#43c6ac",
   },
   addButton: {
     padding: 12,
-    backgroundColor: '#191645',
+    backgroundColor: "#191645",
     borderRadius: 12,
   },
   tagContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
     marginTop: 12,
   },
   tag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#a34c31ff',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#a34c31ff",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
   },
   tagText: {
     fontSize: 12,
-    color: 'white',
+    color: "white",
     marginRight: 4,
   },
   tagRemove: {
     padding: 2,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingVertical: 20,
     borderTopWidth: 1,
-    borderTopColor: '#43c6ac',
+    borderTopColor: "#43c6ac",
   },
   backButton: {
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: "#E0E0E0",
   },
   backButtonText: {
     fontSize: 16,
-    color: '#666',
+    color: "#666",
   },
   nextButton: {
     paddingVertical: 12,
     paddingHorizontal: 24,
-    backgroundColor: '#43c6ac',
+    backgroundColor: "#43c6ac",
     borderRadius: 12,
   },
   completeButton: {
-    backgroundColor: '#43c6ac',
+    backgroundColor: "#43c6ac",
   },
   nextButtonText: {
     fontSize: 16,
-    color: 'white',
-    fontWeight: '600',
+    color: "white",
+    fontWeight: "600",
   },
   calorieInfo: {
     marginTop: 24,
     padding: 16,
-    backgroundColor: '#191645',
+    backgroundColor: "#191645",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#43c6ac',
+    borderColor: "#43c6ac",
   },
   calorieInfoTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#ffffffff',
+    fontWeight: "bold",
+    color: "#ffffffff",
     marginBottom: 8,
   },
   calorieInfoDescription: {
     fontSize: 14,
-    color: '#e5e5e5',
+    color: "#e5e5e5",
     marginBottom: 12,
   },
   calculatedCalories: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ffffffff',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#ffffffff",
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 12,
   },
   calculatedCaloriesLabel: {
     fontSize: 14,
-    color: '#000000ff',
-    fontWeight: '600',
+    color: "#000000ff",
+    fontWeight: "600",
   },
   calculatedCaloriesValue: {
     fontSize: 16,
-    color: '#43c6ac',
-    fontWeight: 'bold',
+    color: "#43c6ac",
+    fontWeight: "bold",
     marginLeft: 8,
   },
 });
 
-export default PersonalInfoModal; 
+export default PersonalInfoModal;

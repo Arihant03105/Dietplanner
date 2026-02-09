@@ -59,7 +59,7 @@ interface MealPlanContextType {
     calories: number,
     protein: number,
     carbs: number,
-    fat: number
+    fat: number,
   ) => void;
   clearAllMeals: () => void;
   savePersonalInfo: (info: PersonalInfo) => Promise<void>;
@@ -71,7 +71,7 @@ interface MealPlanContextType {
 }
 
 const MealPlanContext = createContext<MealPlanContextType | undefined>(
-  undefined
+  undefined,
 );
 
 interface MealPlanProviderProps {
@@ -117,7 +117,7 @@ export const MealPlanProvider: React.FC<MealPlanProviderProps> = ({
 
   // Calculate target nutrition based on personal info
   const calculateTargetNutrition = (
-    personalInfo: PersonalInfo
+    personalInfo: PersonalInfo,
   ): NutritionalData => {
     const targetCalories = parseInt(personalInfo.targetCalories);
 
@@ -197,16 +197,18 @@ export const MealPlanProvider: React.FC<MealPlanProviderProps> = ({
   const updateMeal = (mealId: string, food: FoodItem) => {
     setMeals((prevMeals) =>
       prevMeals.map((meal) =>
-        meal.id === mealId ? { ...meal, food, hasFood: true } : meal
-      )
+        meal.id === mealId ? { ...meal, food, hasFood: true } : meal,
+      ),
     );
   };
 
   const removeMeal = (mealId: string) => {
     setMeals((prevMeals) =>
       prevMeals.map((meal) =>
-        meal.id === mealId ? { ...meal, food: undefined, hasFood: false } : meal
-      )
+        meal.id === mealId
+          ? { ...meal, food: undefined, hasFood: false }
+          : meal,
+      ),
     );
   };
 
@@ -216,7 +218,7 @@ export const MealPlanProvider: React.FC<MealPlanProviderProps> = ({
     calories: number,
     protein: number,
     carbs: number,
-    fat: number
+    fat: number,
   ) => {
     const customFood: FoodItem = {
       id: `custom-${Date.now()}`,
@@ -236,7 +238,7 @@ export const MealPlanProvider: React.FC<MealPlanProviderProps> = ({
         ...meal,
         food: undefined,
         hasFood: false,
-      }))
+      })),
     );
   };
 
@@ -251,7 +253,7 @@ export const MealPlanProvider: React.FC<MealPlanProviderProps> = ({
         }
         return total;
       },
-      { calories: 0, protein: 0, carbs: 0, fat: 0 }
+      { calories: 0, protein: 0, carbs: 0, fat: 0 },
     );
   };
 

@@ -115,7 +115,7 @@ const ProfileScreen = () => {
               title="Total Calories"
               value={`${totalNutrition.calories} kcal`}
               subtitle={`${Math.round(
-                (totalNutrition.calories / nutritionalData.calories) * 100
+                (totalNutrition.calories / nutritionalData.calories) * 100,
               )}% of daily goal`}
             />
             <ProfileCard
@@ -224,7 +224,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "bold",
     color: "#000000ff",
-    
   },
   headerButton: {
     padding: 8,

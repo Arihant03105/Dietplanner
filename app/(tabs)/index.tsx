@@ -238,8 +238,8 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   greetingText: {
-    fontSize: 26, 
-    marginTop:0,
+    fontSize: 26,
+    marginTop: 0,
     color: "black",
     fontWeight: "300",
   },

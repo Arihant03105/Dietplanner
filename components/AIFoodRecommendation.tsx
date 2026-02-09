@@ -6,12 +6,11 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { useMealPlan } from "./MealPlanContext";
 import PersonalInfoModal from "./PersonalInfoModal";
@@ -106,7 +105,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
             text: "Complete Setup",
             onPress: () => setShowPersonalInfoModal(true),
           },
-        ]
+        ],
       );
       return;
     }
@@ -125,7 +124,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
               // Navigate to settings (you'll need to implement this)
             },
           },
-        ]
+        ],
       );
       return;
     }
@@ -158,7 +157,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
                 // Navigate to settings
               },
             },
-          ]
+          ],
         );
         return;
       }
@@ -175,7 +174,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
     if (!personalInfo) {
       Alert.alert(
         "Error",
-        "Personal information is required for AI recommendations."
+        "Personal information is required for AI recommendations.",
       );
       return;
     }
@@ -185,7 +184,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
       const recommendations = await GeminiService.generateMealRecommendations(
         personalInfo,
         selectedMealType,
-        meals
+        meals,
       );
 
       setRecommendations(recommendations);
@@ -206,7 +205,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
                   // Navigate to settings
                 },
               },
-            ]
+            ],
           );
           return;
         }
@@ -229,7 +228,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
                 },
               },
               { text: "Try Again Later", style: "cancel" },
-            ]
+            ],
           );
           return;
         }
@@ -237,7 +236,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
 
       Alert.alert(
         "Error",
-        "Failed to generate AI recommendations. Using fallback options instead."
+        "Failed to generate AI recommendations. Using fallback options instead.",
       );
       // Show fallback recommendations based on meal type
       const fallbackRecommendations =
