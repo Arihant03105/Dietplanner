@@ -30,7 +30,7 @@ class StorageService {
   private readonly GEMINI_API_KEY = "gemini_api_key";
   private readonly FIRST_TIME_USER = "first_time_user";
 
-  private constructor() {}
+  private constructor() { }
 
   static getInstance(): StorageService {
     if (!StorageService.instance) {
@@ -210,6 +210,23 @@ class StorageService {
       await Promise.all(promises);
     } catch (error) {
       console.error("Error importing data:", error);
+    }
+  }
+
+  // Generic key-value storage (for week plan etc.)
+  async getItem(key: string): Promise<string | null> {
+    try {
+      return await SecureStore.getItemAsync(key);
+    } catch {
+      return null;
+    }
+  }
+
+  async setItem(key: string, value: string): Promise<void> {
+    try {
+      await SecureStore.setItemAsync(key, value);
+    } catch (error) {
+      console.error(`Error setting item ${key}:`, error);
     }
   }
 

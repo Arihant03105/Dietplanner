@@ -1,8 +1,9 @@
 import AIFoodRecommendation from "@/components/AIFoodRecommendation";
-import { useMealPlan } from "@/components/MealPlanContext";
+import { useMealPlan, WEEK_DAYS } from "@/components/MealPlanContext";
+import { AppColors } from "@/constants/Colors";
 import StorageService from "@/services/StorageService";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -40,9 +41,11 @@ const MealsScreen = () => {
     clearAllMeals,
     personalInfo,
     isLoading: contextLoading,
+    selectedDay,
+    setSelectedDay,
   } = useMealPlan();
 
-  const totalNutrition = getTotalNutrition();
+  const totalNutrition = useMemo(() => getTotalNutrition(), [getTotalNutrition]);
 
   useEffect(() => {
     checkSetupStatus();
@@ -103,23 +106,10 @@ const MealsScreen = () => {
     const fat = parseInt(customMealData.fat) || 0;
 
     if (selectedMealId) {
-      addCustomMeal(
-        selectedMealId,
-        customMealData.name,
-        calories,
-        protein,
-        carbs,
-        fat,
-      );
+      addCustomMeal(selectedMealId, customMealData.name, calories, protein, carbs, fat);
       setShowCustomMealModal(false);
       setSelectedMealId(null);
-      setCustomMealData({
-        name: "",
-        calories: "",
-        protein: "",
-        carbs: "",
-        fat: "",
-      });
+      setCustomMealData({ name: "", calories: "", protein: "", carbs: "", fat: "" });
     }
   };
 
@@ -127,136 +117,144 @@ const MealsScreen = () => {
     if (!hasCompletedSetup) {
       Alert.alert(
         "Profile Setup Required",
-        "Please complete your profile setup to get personalized AI recommendations. We need your age, gender, height, weight, activity level, and goals.",
+        "Please complete your profile setup to get personalized AI recommendations.",
         [
           { text: "Cancel", style: "cancel" },
           {
-            text: "Complete Setup",
-            onPress: () => setShowAIRecommendations(true),
+            text: "Complete Setup", onPress: () => {
+              setSelectedMealId("breakfast");
+              setShowAIRecommendations(true);
+            }
           },
         ],
       );
       return;
     }
-
     if (!hasApiKey) {
       Alert.alert(
         "API Key Required",
         "Please set your Gemini API key in Settings to use AI recommendations.",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Go to Settings",
-            onPress: () => {
-              // Navigate to settings
-            },
-          },
-        ],
+        [{ text: "OK" }],
       );
       return;
     }
-
+    // Set default meal slot so food can be added when selected
+    setSelectedMealId((prev) => prev ?? "breakfast");
     setShowAIRecommendations(true);
   };
 
+  // Meal Item Component
   const MealItem = ({ meal }: { meal: any }) => (
     <View style={styles.mealItem}>
-      <View style={styles.mealHeader}>
-        <View style={styles.mealInfo}>
-          <Text style={styles.mealTitle}>{meal.title}</Text>
-          <Text style={styles.mealTime}>{meal.time}</Text>
-        </View>
-        <View style={styles.mealActions}>
-          {meal.hasFood && (
+      <View style={styles.mealAccentBar} />
+      <View style={styles.mealItemContent}>
+        <View style={styles.mealHeader}>
+          <View style={styles.mealInfo}>
+            <Text style={styles.mealTitle}>{meal.title}</Text>
+            <Text style={styles.mealTime}>{meal.time}</Text>
+          </View>
+          <View style={styles.mealActions}>
+            {meal.hasFood && (
+              <TouchableOpacity
+                style={[styles.mealActionBtn, { backgroundColor: AppColors.DANGER_LIGHT }]}
+                onPress={() => handleRemoveMeal(meal.id)}
+              >
+                <Ionicons name="trash-outline" size={16} color={AppColors.DANGER} />
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
-              style={styles.removeButton}
-              onPress={() => handleRemoveMeal(meal.id)}
+              style={[styles.mealActionBtn, { backgroundColor: AppColors.PRIMARY_LIGHT }]}
+              onPress={() => {
+                setSelectedMealId(meal.id);
+                setShowAIRecommendations(true);
+              }}
             >
-              <Ionicons name="trash-outline" size={20} color="#FF5722" />
+              <Ionicons name="add" size={18} color={AppColors.PRIMARY} />
             </TouchableOpacity>
+          </View>
+        </View>
+
+        {meal.food ? (
+          <View style={styles.foodInfo}>
+            <Text style={styles.foodName}>{meal.food.name}</Text>
+            <View style={styles.nutritionRow}>
+              <NutritionChip label="cal" value={`${meal.food.calories}`} color={AppColors.WARNING} />
+              <NutritionChip label="pro" value={`${meal.food.protein}g`} color={AppColors.INFO} />
+              <NutritionChip label="carb" value={`${meal.food.carbs}g`} color={AppColors.SUCCESS} />
+              <NutritionChip label="fat" value={`${meal.food.fat}g`} color={AppColors.TEXT_SECONDARY} />
+            </View>
+          </View>
+        ) : (
+          <View style={styles.emptyMeal}>
+            <Ionicons name="restaurant-outline" size={20} color={AppColors.TEXT_MUTED} />
+            <Text style={styles.emptyText}>No meal planned yet</Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+
+  const NutritionChip = ({
+    label,
+    value,
+    color,
+  }: {
+    label: string;
+    value: string;
+    color: string;
+  }) => (
+    <View style={[styles.nutritionChip, { borderColor: color + "30", backgroundColor: color + "12" }]}>
+      <Text style={[styles.nutritionChipLabel, { color }]}>{label}</Text>
+      <Text style={[styles.nutritionChipValue, { color }]}>{value}</Text>
+    </View>
+  );
+
+  // Nutrition Summary Component
+  const NutritionSummary = () => {
+    const calorieTarget = personalInfo?.targetCalories
+      ? parseInt(personalInfo.targetCalories)
+      : 0;
+    const calorieProgress = calorieTarget > 0
+      ? Math.min((totalNutrition.calories / calorieTarget) * 100, 100)
+      : 0;
+
+    return (
+      <View style={styles.nutritionSummary}>
+        <View style={styles.summaryHeader}>
+          <Text style={styles.summaryTitle}>{selectedDay}'s Nutrition</Text>
+          {personalInfo && (
+            <Text style={styles.summaryTarget}>Target: {personalInfo.targetCalories} kcal</Text>
           )}
-          <TouchableOpacity
-            style={styles.addButton}
-            onPress={() => {
-              setSelectedMealId(meal.id);
-              setShowAIRecommendations(true);
-            }}
-          >
-            <Ionicons name="add-circle-outline" size={24} color="#4CAF50" />
-          </TouchableOpacity>
         </View>
-      </View>
 
-      {meal.food ? (
-        <View style={styles.foodInfo}>
-          <Text style={styles.foodName}>{meal.food.name}</Text>
-          <View style={styles.nutritionRow}>
-            <Text style={styles.nutritionText}>{meal.food.calories} kcal</Text>
-            <Text style={styles.nutritionText}>
-              {meal.food.protein}g protein
-            </Text>
-            <Text style={styles.nutritionText}>{meal.food.carbs}g carbs</Text>
-            <Text style={styles.nutritionText}>{meal.food.fat}g fat</Text>
+        <View style={styles.summaryGrid}>
+          {[
+            { label: "Calories", value: `${totalNutrition.calories}`, unit: "kcal", color: AppColors.WARNING },
+            { label: "Protein", value: `${totalNutrition.protein}`, unit: "g", color: AppColors.INFO },
+            { label: "Carbs", value: `${totalNutrition.carbs}`, unit: "g", color: AppColors.SUCCESS },
+            { label: "Fat", value: `${totalNutrition.fat}`, unit: "g", color: AppColors.TEXT_SECONDARY },
+          ].map((item) => (
+            <View key={item.label} style={styles.summaryItem}>
+              <View style={[styles.summaryDot, { backgroundColor: item.color }]} />
+              <Text style={styles.summaryLabel}>{item.label}</Text>
+              <Text style={styles.summaryValue}>{item.value}<Text style={styles.summaryUnit}> {item.unit}</Text></Text>
+            </View>
+          ))}
+        </View>
+
+        {personalInfo && (
+          <View style={styles.calProgressWrap}>
+            <View style={styles.calProgressBar}>
+              <View style={[styles.calProgressFill, { width: `${calorieProgress}%` }]} />
+            </View>
+            <Text style={styles.calProgressText}>{calorieProgress.toFixed(0)}% of daily goal</Text>
           </View>
-        </View>
-      ) : (
-        <View style={styles.emptyMeal}>
-          <Text style={styles.emptyText}>No meal planned</Text>
-          <Text style={styles.emptySubtext}>Tap + to add a meal</Text>
-        </View>
-      )}
-    </View>
-  );
-
-  const NutritionSummary = () => (
-    <View style={styles.nutritionSummary}>
-      <Text style={styles.summaryTitle}>Today's Nutrition</Text>
-      <View style={styles.summaryGrid}>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Calories</Text>
-          <Text style={styles.summaryValue}>
-            {totalNutrition.calories} kcal
-          </Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Protein</Text>
-          <Text style={styles.summaryValue}>{totalNutrition.protein}g</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Carbs</Text>
-          <Text style={styles.summaryValue}>{totalNutrition.carbs}g</Text>
-        </View>
-        <View style={styles.summaryItem}>
-          <Text style={styles.summaryLabel}>Fat</Text>
-          <Text style={styles.summaryValue}>{totalNutrition.fat}g</Text>
-        </View>
+        )}
       </View>
+    );
+  };
 
-      {personalInfo && (
-        <View style={styles.targetInfo}>
-          <Text style={styles.targetLabel}>
-            Target: {personalInfo.targetCalories} kcal
-          </Text>
-          <View style={styles.progressBar}>
-            <View
-              style={[
-                styles.progressFill,
-                {
-                  width: `${Math.min(
-                    (totalNutrition.calories /
-                      parseInt(personalInfo.targetCalories)) *
-                      100,
-                    100,
-                  )}%`,
-                },
-              ]}
-            />
-          </View>
-        </View>
-      )}
-    </View>
-  );
-
+  // Custom Meal Modal
   const CustomMealModal = () => (
     <Modal
       visible={showCustomMealModal}
@@ -267,83 +265,52 @@ const MealsScreen = () => {
       <SafeAreaView style={styles.modalContainer}>
         <View style={styles.modalHeader}>
           <TouchableOpacity onPress={() => setShowCustomMealModal(false)}>
-            <Ionicons name="close" size={24} color="#333" />
+            <Ionicons name="close" size={24} color={AppColors.TEXT_PRIMARY} />
           </TouchableOpacity>
           <Text style={styles.modalTitle}>Add Custom Meal</Text>
           <View style={{ width: 24 }} />
         </View>
 
-        <ScrollView style={styles.modalContent}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Meal Name</Text>
-            <TextInput
-              style={styles.textInput}
-              value={customMealData.name}
-              onChangeText={(text) =>
-                setCustomMealData((prev) => ({ ...prev, name: text }))
-              }
-              placeholder="Enter meal name"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Calories</Text>
-            <TextInput
-              style={styles.textInput}
-              value={customMealData.calories}
-              onChangeText={(text) =>
-                setCustomMealData((prev) => ({ ...prev, calories: text }))
-              }
-              placeholder="Enter calories"
-              keyboardType="numeric"
-            />
-          </View>
-
-          <View style={styles.nutritionInputs}>
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Protein (g)</Text>
+        <ScrollView style={styles.modalContent} keyboardShouldPersistTaps="handled">
+          {[
+            { key: "name", label: "Meal Name", placeholder: "e.g. Oatmeal Bowl", numeric: false },
+            { key: "calories", label: "Calories (kcal)", placeholder: "e.g. 350", numeric: true },
+          ].map(({ key, label, placeholder, numeric }) => (
+            <View style={styles.inputGroup} key={key}>
+              <Text style={styles.inputLabel}>{label}</Text>
               <TextInput
                 style={styles.textInput}
-                value={customMealData.protein}
-                onChangeText={(text) =>
-                  setCustomMealData((prev) => ({ ...prev, protein: text }))
-                }
-                placeholder="0"
-                keyboardType="numeric"
+                value={(customMealData as any)[key]}
+                onChangeText={(text) => setCustomMealData((prev) => ({ ...prev, [key]: text }))}
+                placeholder={placeholder}
+                placeholderTextColor={AppColors.TEXT_MUTED}
+                keyboardType={numeric ? "numeric" : "default"}
               />
             </View>
+          ))}
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Carbs (g)</Text>
-              <TextInput
-                style={styles.textInput}
-                value={customMealData.carbs}
-                onChangeText={(text) =>
-                  setCustomMealData((prev) => ({ ...prev, carbs: text }))
-                }
-                placeholder="0"
-                keyboardType="numeric"
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Fat (g)</Text>
-              <TextInput
-                style={styles.textInput}
-                value={customMealData.fat}
-                onChangeText={(text) =>
-                  setCustomMealData((prev) => ({ ...prev, fat: text }))
-                }
-                placeholder="0"
-                keyboardType="numeric"
-              />
-            </View>
+          <View style={styles.nutritionInputsRow}>
+            {[
+              { key: "protein", label: "Protein (g)" },
+              { key: "carbs", label: "Carbs (g)" },
+              { key: "fat", label: "Fat (g)" },
+            ].map(({ key, label }) => (
+              <View style={[styles.inputGroup, { flex: 1 }]} key={key}>
+                <Text style={styles.inputLabel}>{label}</Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={(customMealData as any)[key]}
+                  onChangeText={(text) => setCustomMealData((prev) => ({ ...prev, [key]: text }))}
+                  placeholder="0"
+                  placeholderTextColor={AppColors.TEXT_MUTED}
+                  keyboardType="numeric"
+                />
+              </View>
+            ))}
           </View>
 
-          <TouchableOpacity
-            style={styles.addCustomButton}
-            onPress={handleAddCustomMeal}
-          >
+          <TouchableOpacity style={styles.addCustomButton} onPress={handleAddCustomMeal}>
+            <Ionicons name="checkmark" size={20} color="#fff" />
             <Text style={styles.addCustomButtonText}>Add Meal</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -355,7 +322,7 @@ const MealsScreen = () => {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#4CAF50" />
+          <ActivityIndicator size="large" color={AppColors.PRIMARY} />
           <Text style={styles.loadingText}>Loading your meals...</Text>
         </View>
       </SafeAreaView>
@@ -364,56 +331,82 @@ const MealsScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>My Meals</Text>
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.headerButton}
-              onPress={handleClearAllMeals}
-            >
-              <Ionicons name="trash-outline" size={20} color="#FF5722" />
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.headerButton}>
-              <Ionicons name="calendar-outline" size={24} color="#333" />
-            </TouchableOpacity>
+          <View>
+            <Text style={styles.headerSubtitle}>Track your food</Text>
+            <Text style={styles.headerTitle}>My Meals</Text>
           </View>
+          <TouchableOpacity
+            style={styles.clearBtn}
+            onPress={handleClearAllMeals}
+          >
+            <Ionicons name="trash-outline" size={18} color={AppColors.DANGER} />
+          </TouchableOpacity>
         </View>
+
+        {/* Day Strip */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.dayStrip}
+        >
+          {WEEK_DAYS.map((day) => {
+            const todayKey = (() => { const d = new Date().getDay(); return WEEK_DAYS[d === 0 ? 6 : d - 1]; })();
+            const isToday = day === todayKey;
+            const isSelected = day === selectedDay;
+            return (
+              <TouchableOpacity
+                key={day}
+                style={[styles.dayChip, isSelected && styles.dayChipActive]}
+                onPress={() => setSelectedDay(day)}
+              >
+                <Text style={[styles.dayChipText, isSelected && styles.dayChipTextActive]}>{day}</Text>
+                {isToday && <View style={[styles.todayDot, isSelected && styles.todayDotActive]} />}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
 
         {/* Nutrition Summary */}
         <NutritionSummary />
 
-        {/* Meals List */}
-        <View style={styles.mealsContainer}>
-          <Text style={styles.sectionTitle}>Today's Meals</Text>
-          {meals.map((meal) => (
-            <MealItem key={meal.id} meal={meal} />
-          ))}
-        </View>
-
         {/* Quick Actions */}
         <View style={styles.quickActions}>
           <TouchableOpacity
-            style={styles.actionButton}
+            style={styles.primaryActionBtn}
             onPress={handleAIRecommendations}
           >
-            <Ionicons name="bulb" size={20} color="#191645" />
-            <Text style={styles.actionText}>
+            <Ionicons name="sparkles" size={18} color="#fff" />
+            <Text style={styles.primaryActionText}>
               {!hasCompletedSetup ? "Complete Setup" : "AI Recommendations"}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionButton}
+            style={styles.secondaryActionBtn}
             onPress={() => {
-              setSelectedMealId("breakfast"); // Default to breakfast
+              setSelectedMealId("breakfast");
               setShowCustomMealModal(true);
             }}
           >
-            <Ionicons name="add" size={20} color="#191645" />
-            <Text style={styles.actionText}>Add Custom Meal</Text>
+            <Ionicons name="add" size={18} color={AppColors.PRIMARY} />
+            <Text style={styles.secondaryActionText}>Add Custom</Text>
           </TouchableOpacity>
+        </View>
+
+        {/* Meals List */}
+        <View style={styles.mealsContainer}>
+          <Text style={styles.sectionTitle}>
+            {(() => {
+              const todayKey = (() => { const d = new Date().getDay(); return WEEK_DAYS[d === 0 ? 6 : d - 1]; })();
+              return selectedDay === todayKey ? "Today's Meals" : `${selectedDay}'s Meals`;
+            })()}
+          </Text>
+          {meals.map((meal) => (
+            <MealItem key={meal.id} meal={meal} />
+          ))}
         </View>
       </ScrollView>
 
@@ -425,7 +418,7 @@ const MealsScreen = () => {
           setSelectedMealId(null);
         }}
         onSelectFood={handleSelectFood}
-        selectedMealType={selectedMealId || "breakfast"}
+        selectedMealType={selectedMealId ?? "breakfast"}
       />
 
       {/* Custom Meal Modal */}
@@ -439,214 +432,323 @@ export default MealsScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#ffffffff",
+    backgroundColor: AppColors.BACKGROUND,
+  },
+  // Day Strip
+  dayStrip: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  dayChip: {
+    width: 50,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: AppColors.SURFACE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: AppColors.BORDER,
+    gap: 4,
+  },
+  dayChipActive: {
+    backgroundColor: AppColors.PRIMARY,
+    borderColor: AppColors.PRIMARY,
+  },
+  dayChipText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: AppColors.TEXT_SECONDARY,
+  },
+  dayChipTextActive: {
+    color: "#fff",
+    fontWeight: "700",
+  },
+  todayDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: AppColors.PRIMARY,
+  },
+  todayDotActive: {
+    backgroundColor: "rgba(255,255,255,0.8)",
   },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    gap: 12,
   },
   loadingText: {
-    fontSize: 16,
-    color: "#000000ff",
-    marginTop: 16,
+    fontSize: 15,
+    color: AppColors.TEXT_SECONDARY,
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 20,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 16,
+  },
+  headerSubtitle: {
+    fontSize: 13,
+    color: AppColors.TEXT_SECONDARY,
+    fontWeight: "500",
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#000000ff",
+    fontSize: 26,
+    fontWeight: "800",
+    color: AppColors.TEXT_PRIMARY,
+    letterSpacing: -0.5,
   },
-  headerActions: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  headerButton: {
-    padding: 8,
+  clearBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: AppColors.DANGER_LIGHT,
+    justifyContent: "center",
+    alignItems: "center",
   },
   nutritionSummary: {
-    backgroundColor: "#191645",
-    marginHorizontal: 20,
-    marginBottom: 20,
-    borderRadius: 16,
+    backgroundColor: AppColors.PRIMARY,
+    marginHorizontal: 24,
+    marginBottom: 16,
+    borderRadius: 20,
     padding: 20,
   },
-  summaryTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#ffffffff",
+  summaryHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 16,
+  },
+  summaryTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#fff",
+  },
+  summaryTarget: {
+    fontSize: 12,
+    color: "rgba(255,255,255,0.75)",
+    fontWeight: "500",
   },
   summaryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 16,
+    gap: 12,
+    marginBottom: 14,
   },
   summaryItem: {
     flex: 1,
     minWidth: "45%",
+    backgroundColor: "rgba(255,255,255,0.15)",
+    borderRadius: 12,
+    padding: 10,
+  },
+  summaryDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginBottom: 4,
   },
   summaryLabel: {
-    fontSize: 12,
-    color: "#ffffffff",
-    marginBottom: 4,
+    fontSize: 11,
+    color: "rgba(255,255,255,0.75)",
+    fontWeight: "500",
+    marginBottom: 2,
   },
   summaryValue: {
     fontSize: 16,
-    fontWeight: "600",
-    color: "#ffffffff",
+    fontWeight: "700",
+    color: "#fff",
   },
-  targetInfo: {
-    marginTop: 16,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: "#43c6ac",
+  summaryUnit: {
+    fontSize: 11,
+    fontWeight: "400",
+    color: "rgba(255,255,255,0.8)",
   },
-  targetLabel: {
-    fontSize: 14,
-    color: "#e5e5e5",
-    marginBottom: 8,
+  calProgressWrap: {
+    gap: 6,
   },
-  progressBar: {
+  calProgressBar: {
     height: 6,
-    backgroundColor: "#F0F0F0",
+    backgroundColor: "rgba(255,255,255,0.25)",
+    borderRadius: 3,
+    overflow: "hidden",
+  },
+  calProgressFill: {
+    height: "100%",
+    backgroundColor: "#fff",
     borderRadius: 3,
   },
-  progressFill: {
-    height: "100%",
-    backgroundColor: "#4CAF50",
-    borderRadius: 3,
+  calProgressText: {
+    fontSize: 11,
+    color: "rgba(255,255,255,0.75)",
+    fontWeight: "500",
+  },
+  quickActions: {
+    flexDirection: "row",
+    paddingHorizontal: 24,
+    gap: 12,
+    marginBottom: 24,
+  },
+  primaryActionBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: AppColors.PRIMARY,
+    borderRadius: 14,
+    paddingVertical: 14,
+    gap: 8,
+  },
+  primaryActionText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#fff",
+  },
+  secondaryActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: AppColors.SURFACE,
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    gap: 6,
+    borderWidth: 1.5,
+    borderColor: AppColors.PRIMARY_LIGHT,
+  },
+  secondaryActionText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: AppColors.PRIMARY,
   },
   mealsContainer: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
+    paddingHorizontal: 24,
+    gap: 12,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#000000ff",
-    marginBottom: 16,
+    fontSize: 17,
+    fontWeight: "700",
+    color: AppColors.TEXT_PRIMARY,
+    marginBottom: 4,
   },
   mealItem: {
-    backgroundColor: "#191645",
+    flexDirection: "row",
+    backgroundColor: AppColors.SURFACE,
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
+    overflow: "hidden",
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  mealAccentBar: {
+    width: 4,
+    backgroundColor: AppColors.PRIMARY,
+  },
+  mealItemContent: {
+    flex: 1,
+    padding: 14,
   },
   mealHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 8,
   },
   mealInfo: {
     flex: 1,
   },
   mealTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#ffffffff",
+    fontSize: 15,
+    fontWeight: "700",
+    color: AppColors.TEXT_PRIMARY,
   },
   mealTime: {
     fontSize: 12,
-    color: "#b7b4e1ff",
+    color: AppColors.TEXT_MUTED,
     marginTop: 2,
   },
   mealActions: {
     flexDirection: "row",
-    alignItems: "center",
     gap: 8,
   },
-  addButton: {
-    padding: 4,
-  },
-  removeButton: {
-    padding: 4,
+  mealActionBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: "center",
+    alignItems: "center",
   },
   foodInfo: {
+    paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#43c6ac",
-    paddingTop: 12,
+    borderTopColor: AppColors.BORDER,
   },
   foodName: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#ffffffff",
+    color: AppColors.TEXT_PRIMARY,
     marginBottom: 8,
   },
   nutritionRow: {
     flexDirection: "row",
+    gap: 6,
     flexWrap: "wrap",
-    gap: 12,
   },
-  nutritionText: {
-    fontSize: 12,
-    color: "#e5e5e5",
-  },
-  emptyMeal: {
-    borderTopWidth: 1,
-    borderTopColor: "red",
-    paddingTop: 12,
-    alignItems: "center",
-  },
-  emptyText: {
-    fontSize: 14,
-    color: "#ffffffff",
-    marginBottom: 4,
-  },
-  emptySubtext: {
-    fontSize: 12,
-    color: "#e5e5e5",
-  },
-  quickActions: {
-    flexDirection: "column",
-    paddingHorizontal: 20,
-    gap: 12,
-  },
-  actionButton: {
-    flex: 1,
-    justifyContent: "center",
+  nutritionChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#43c6ac",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 8,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    gap: 3,
+  },
+  nutritionChipLabel: {
+    fontSize: 10,
+    fontWeight: "500",
+  },
+  nutritionChipValue: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  emptyMeal: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: AppColors.BORDER,
   },
-  actionText: {
-    flex: 1,
-    textAlign: "center",
-    fontSize: 14,
-    color: "#ffffffff",
-    fontWeight: "600",
+  emptyText: {
+    fontSize: 13,
+    color: AppColors.TEXT_MUTED,
+    fontStyle: "italic",
   },
-  // Modal styles
+  // Modal Styles
   modalContainer: {
     flex: 1,
-    backgroundColor: "white",
+    backgroundColor: AppColors.BACKGROUND,
   },
   modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 20,
+    paddingVertical: 18,
+    backgroundColor: AppColors.SURFACE,
     borderBottomWidth: 1,
-    borderBottomColor: "#43c6ac",
+    borderBottomColor: AppColors.BORDER,
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#000000ff",
+    fontSize: 17,
+    fontWeight: "700",
+    color: AppColors.TEXT_PRIMARY,
   },
   modalContent: {
     flex: 1,
@@ -654,37 +756,45 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   inputGroup: {
-    marginBottom: 20,
+    marginBottom: 16,
   },
   inputLabel: {
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: "600",
-    color: "#000000ff",
+    color: AppColors.TEXT_SECONDARY,
     marginBottom: 8,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
   textInput: {
-    backgroundColor: "white",
+    backgroundColor: AppColors.SURFACE,
     borderRadius: 12,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 13,
     fontSize: 16,
-    borderWidth: 1,
-    borderColor: "#43c6ac",
+    color: AppColors.TEXT_PRIMARY,
+    borderWidth: 1.5,
+    borderColor: AppColors.BORDER,
   },
-  nutritionInputs: {
+  nutritionInputsRow: {
     flexDirection: "row",
-    gap: 12,
+    gap: 10,
+    marginBottom: 8,
   },
   addCustomButton: {
-    backgroundColor: "#191645",
-    borderRadius: 12,
-    paddingVertical: 16,
+    flexDirection: "row",
     alignItems: "center",
-    marginTop: 20,
+    justifyContent: "center",
+    backgroundColor: AppColors.PRIMARY,
+    borderRadius: 14,
+    paddingVertical: 16,
+    marginTop: 8,
+    marginBottom: 24,
+    gap: 8,
   },
   addCustomButtonText: {
-    color: "white",
+    color: "#fff",
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 });

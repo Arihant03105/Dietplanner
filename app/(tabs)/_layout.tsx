@@ -49,7 +49,7 @@ import SettingsScreen from "./settings";
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#ffffffff",
+    backgroundColor: "#F5F5FA",
   },
   content: {
     flex: 1,

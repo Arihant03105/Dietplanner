@@ -1,4 +1,5 @@
 import { useMealPlan } from "@/components/MealPlanContext";
+import { AppColors } from "@/constants/Colors";
 import StorageService from "@/services/StorageService";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useState } from "react";
@@ -18,7 +19,6 @@ const SettingsScreen = () => {
   const [geminiApiKey, setGeminiApiKey] = useState("");
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [darkModeEnabled, setDarkModeEnabled] = useState(false);
   const [storageStats, setStorageStats] = useState({
     hasPersonalInfo: false,
     hasMeals: false,
@@ -35,10 +35,7 @@ const SettingsScreen = () => {
   const loadSettings = async () => {
     try {
       const apiKey = await StorageService.getGeminiApiKey();
-      if (apiKey) {
-        setGeminiApiKey(apiKey);
-      }
-
+      if (apiKey) setGeminiApiKey(apiKey);
       const stats = await StorageService.getStorageStats();
       setStorageStats(stats);
     } catch (error) {
@@ -51,47 +48,40 @@ const SettingsScreen = () => {
       Alert.alert("Error", "Please enter a valid API key.");
       return;
     }
-
     try {
       await StorageService.saveGeminiApiKey(geminiApiKey.trim());
       setShowApiKeyModal(false);
       await loadSettings();
       Alert.alert("Success", "API key saved successfully!");
     } catch (error) {
-      console.error("Error saving API key:", error);
       Alert.alert("Error", "Failed to save API key.");
     }
   };
 
   const handleClearApiKey = async () => {
-    Alert.alert(
-      "Clear API Key",
-      "Are you sure you want to clear your Gemini API key? This will disable AI recommendations.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Clear",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await StorageService.clearGeminiApiKey();
-              setGeminiApiKey("");
-              await loadSettings();
-              Alert.alert("Success", "API key cleared successfully!");
-            } catch (error) {
-              console.error("Error clearing API key:", error);
-              Alert.alert("Error", "Failed to clear API key.");
-            }
-          },
+    Alert.alert("Clear API Key", "Are you sure you want to clear your Gemini API key?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Clear",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await StorageService.clearGeminiApiKey();
+            setGeminiApiKey("");
+            await loadSettings();
+            Alert.alert("Success", "API key cleared.");
+          } catch {
+            Alert.alert("Error", "Failed to clear API key.");
+          }
         },
-      ],
-    );
+      },
+    ]);
   };
 
   const handleClearAllData = async () => {
     Alert.alert(
-      "Clear All localStorage Data",
-      "This will permanently delete ALL data stored in your device:\n\n• Personal information\n• Meal data\n• API keys\n• App settings\n\nThis action cannot be undone and will reset the app to its initial state.",
+      "Clear All Data",
+      "This will permanently delete ALL data:\n\n• Personal information\n• Meal data\n• API keys\n• Settings\n\nThis cannot be undone.",
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -99,45 +89,14 @@ const SettingsScreen = () => {
           style: "destructive",
           onPress: async () => {
             try {
-              // Show loading state
-              Alert.alert(
-                "Clearing Data...",
-                "Please wait while we clear all localStorage data.",
-                [],
-                { cancelable: false },
-              );
-
-              // Clear all data from localStorage
               await StorageService.clearAllData();
-
-              // Clear context state
               clearPersonalInfo();
               clearAllMeals();
               setGeminiApiKey("");
-
-              // Reload settings to reflect changes
               await loadSettings();
-
-              // Show success message
-              Alert.alert(
-                "Data Cleared Successfully!",
-                "All localStorage data has been permanently deleted. The app has been reset to its initial state.",
-                [
-                  {
-                    text: "OK",
-                    onPress: () => {
-                      // Optionally navigate to home or show setup screen
-                    },
-                  },
-                ],
-              );
-            } catch (error) {
-              console.error("Error clearing all data:", error);
-              Alert.alert(
-                "Error",
-                "Failed to clear all data. Please try again.",
-                [{ text: "OK" }],
-              );
+              Alert.alert("Done", "All data has been cleared.");
+            } catch {
+              Alert.alert("Error", "Failed to clear data.");
             }
           },
         },
@@ -145,17 +104,23 @@ const SettingsScreen = () => {
     );
   };
 
-  const SettingItem = ({
+  // Reusable Setting Row
+  const SettingRow = ({
     icon,
+    iconColor = AppColors.PRIMARY,
+    iconBg = AppColors.PRIMARY_LIGHT,
     title,
     subtitle,
     onPress,
     showSwitch = false,
     switchValue = false,
-    onSwitchChange = () => {},
+    onSwitchChange = () => { },
     showArrow = true,
+    danger = false,
   }: {
     icon: string;
+    iconColor?: string;
+    iconBg?: string;
     title: string;
     subtitle?: string;
     onPress?: () => void;
@@ -163,32 +128,37 @@ const SettingsScreen = () => {
     switchValue?: boolean;
     onSwitchChange?: (value: boolean) => void;
     showArrow?: boolean;
+    danger?: boolean;
   }) => (
     <TouchableOpacity
-      style={styles.settingItem}
+      style={styles.settingRow}
       onPress={onPress}
-      disabled={!onPress}
+      disabled={!onPress && !showSwitch}
+      activeOpacity={0.7}
     >
-      <View style={styles.settingIcon}>
-        <Ionicons name={icon as any} size={24} color="#43c6ac" />
+      <View style={[styles.settingRowIcon, { backgroundColor: iconBg }]}>
+        <Ionicons name={icon as any} size={20} color={iconColor} />
       </View>
-      <View style={styles.settingContent}>
-        <Text style={styles.settingTitle}>{title}</Text>
-        {subtitle && <Text style={styles.settingSubtitle}>{subtitle}</Text>}
+      <View style={styles.settingRowContent}>
+        <Text style={[styles.settingRowTitle, danger && { color: AppColors.DANGER }]}>
+          {title}
+        </Text>
+        {subtitle && <Text style={styles.settingRowSubtitle}>{subtitle}</Text>}
       </View>
       {showSwitch ? (
         <Switch
           value={switchValue}
           onValueChange={onSwitchChange}
-          trackColor={{ false: "#E0E0E0", true: "#43c6ac" }}
-          thumbColor={switchValue ? "#fff" : "#f4f3f4"}
+          trackColor={{ false: AppColors.BORDER, true: AppColors.PRIMARY }}
+          thumbColor="#fff"
         />
       ) : showArrow && onPress ? (
-        <Ionicons name="chevron-forward" size={20} color="#CCC" />
+        <Ionicons name="chevron-forward" size={18} color={AppColors.TEXT_MUTED} />
       ) : null}
     </TouchableOpacity>
   );
 
+  // API Key Modal
   const ApiKeyModal = () => (
     <Modal
       visible={showApiKeyModal}
@@ -199,28 +169,24 @@ const SettingsScreen = () => {
       <View style={styles.modalContainer}>
         <View style={styles.modalHeader}>
           <TouchableOpacity onPress={() => setShowApiKeyModal(false)}>
-            <Ionicons name="close" size={24} color="#000000ff" />
+            <Ionicons name="close" size={24} color={AppColors.TEXT_PRIMARY} />
           </TouchableOpacity>
           <Text style={styles.modalTitle}>Gemini API Key</Text>
           <View style={{ width: 24 }} />
         </View>
 
         <ScrollView style={styles.modalContent}>
-          <View style={styles.modalSection}>
-            <Text style={styles.modalSectionTitle}>
-              How to get your API key:
-            </Text>
-            <Text style={styles.modalText}>
-              1. Go to Google AI Studio
-              (https://makersuite.google.com/app/apikey)
-            </Text>
-            <Text style={styles.modalText}>
-              2. Sign in with your Google account
-            </Text>
-            <Text style={styles.modalText}>3. Click "Create API Key"</Text>
-            <Text style={styles.modalText}>
-              4. Copy the generated key and paste it below
-            </Text>
+          <View style={styles.modalInfoBox}>
+            <Ionicons name="information-circle" size={20} color={AppColors.PRIMARY} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.modalInfoTitle}>How to get your API key:</Text>
+              <Text style={styles.modalInfoText}>
+                1. Go to Google AI Studio (makersuite.google.com){"\n"}
+                2. Sign in with Google{"\n"}
+                3. Click "Create API Key"{"\n"}
+                4. Paste it below
+              </Text>
+            </View>
           </View>
 
           <View style={styles.inputGroup}>
@@ -232,13 +198,12 @@ const SettingsScreen = () => {
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
+              placeholder="Paste your API key here"
+              placeholderTextColor={AppColors.TEXT_MUTED}
             />
           </View>
 
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={handleSaveApiKey}
-          >
+          <TouchableOpacity style={styles.saveButton} onPress={handleSaveApiKey}>
             <Text style={styles.saveButtonText}>Save API Key</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -248,173 +213,129 @@ const SettingsScreen = () => {
 
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Settings</Text>
         </View>
 
         {/* AI Configuration */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>AI Configuration</Text>
-          <SettingItem
+        <Text style={styles.sectionTitle}>AI Configuration</Text>
+        <View style={styles.settingGroup}>
+          <SettingRow
             icon="key"
             title="Gemini API Key"
-            subtitle={
-              storageStats.hasApiKey
-                ? "API key configured"
-                : "Required for AI recommendations"
-            }
+            subtitle={storageStats.hasApiKey ? "API key configured ✓" : "Required for AI features"}
             onPress={() => setShowApiKeyModal(true)}
           />
           {storageStats.hasApiKey && (
-            <SettingItem
+            <SettingRow
               icon="trash-outline"
+              iconColor={AppColors.DANGER}
+              iconBg={AppColors.DANGER_LIGHT}
               title="Clear API Key"
-              subtitle="Remove stored API key"
+              subtitle="Remove stored key"
               onPress={handleClearApiKey}
+              danger
             />
           )}
         </View>
 
         {/* App Settings */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>App Settings</Text>
-          <SettingItem
+        <Text style={styles.sectionTitle}>App Settings</Text>
+        <View style={styles.settingGroup}>
+          <SettingRow
             icon="notifications"
-            title="Notifications"
-            subtitle="Get reminders for meals"
-            showSwitch={true}
+            title="Push Notifications"
+            subtitle="Get meal reminders"
+            showSwitch
             switchValue={notificationsEnabled}
             onSwitchChange={setNotificationsEnabled}
             showArrow={false}
           />
         </View>
 
-        {/* Data Management */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Data Management</Text>
-          <SettingItem
-            icon="person"
-            title="Personal Information"
-            subtitle={
-              storageStats.hasPersonalInfo
-                ? "Profile completed"
-                : "No profile data"
-            }
-            onPress={() => {
-              // Navigate to profile setup
-            }}
-          />
-          <SettingItem
-            icon="restaurant"
-            title="Meal Data"
-            subtitle={storageStats.hasMeals ? "Meals saved" : "No meal data"}
-            onPress={() => {
-              // Show meal data
-            }}
-          />
-        </View>
-
-        {/* Storage Statistics */}
-
-        <Text style={styles.sectionTitle}>Storage Statistics</Text>
-        <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>Personal Info</Text>
-            <Text
-              style={[
-                styles.statValue,
-                {
-                  color: storageStats.hasPersonalInfo ? "#43c6ac" : "#FF5722",
-                },
-              ]}
+        {/* Storage Stats */}
+        <Text style={styles.sectionTitle}>Storage Status</Text>
+        <View style={styles.statsCard}>
+          {[
+            { label: "Personal Info", saved: storageStats.hasPersonalInfo, savedLabel: "Saved", notSavedLabel: "Not set" },
+            { label: "Meal Data", saved: storageStats.hasMeals, savedLabel: "Saved", notSavedLabel: "None" },
+            { label: "API Key", saved: storageStats.hasApiKey, savedLabel: "Configured", notSavedLabel: "Not set" },
+          ].map((item, idx, arr) => (
+            <View
+              key={item.label}
+              style={[styles.statsRow, idx < arr.length - 1 && styles.statsRowBorder]}
             >
-              {storageStats.hasPersonalInfo ? "Saved" : "Not Set"}
-            </Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>Meals</Text>
-            <Text
-              style={[
-                styles.statValue,
-                { color: storageStats.hasMeals ? "#43c6ac" : "#FF5722" },
-              ]}
-            >
-              {storageStats.hasMeals ? "Saved" : "None"}
-            </Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statLabel}>API Key</Text>
-            <Text
-              style={[
-                styles.statValue,
-                { color: storageStats.hasApiKey ? "#43c6ac" : "#FF5722" },
-              ]}
-            >
-              {storageStats.hasApiKey ? "Configured" : "Not Set"}
-            </Text>
-          </View>
-        </View>
-
-        {/* Danger Zone */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Danger Zone</Text>
-          <SettingItem
-            icon="trash"
-            title="Clear All Data"
-            subtitle="Permanently delete all app data"
-            onPress={handleClearAllData}
-          />
-
-          {/* New prominent localStorage clear button */}
-          <TouchableOpacity
-            style={styles.dangerButton}
-            onPress={handleClearAllData}
-          >
-            <View style={styles.dangerButtonContent}>
-              <Ionicons name="trash" size={24} color="#43c6ca" />
-
-              <View style={styles.dangerButtonText}>
-                <Text style={styles.dangerButtonTitle}>
-                  Clear All localStorage
-                </Text>
-                <Text style={styles.dangerButtonSubtitle}>
-                  Delete all personal info, meals, API keys, and settings
+              <Text style={styles.statsLabel}>{item.label}</Text>
+              <View style={[
+                styles.statsBadge,
+                { backgroundColor: item.saved ? AppColors.SUCCESS_LIGHT : AppColors.DANGER_LIGHT }
+              ]}>
+                <Text style={[
+                  styles.statsBadgeText,
+                  { color: item.saved ? AppColors.SUCCESS : AppColors.DANGER }
+                ]}>
+                  {item.saved ? item.savedLabel : item.notSavedLabel}
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={20} color="#e5e5e5" />
-          </TouchableOpacity>
+          ))}
         </View>
 
-        {/* App Info */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>App Information</Text>
-          <SettingItem
+        {/* Data Management */}
+        <Text style={styles.sectionTitle}>Data Management</Text>
+        <View style={styles.settingGroup}>
+          <SettingRow
+            icon="person"
+            title="Personal Information"
+            subtitle={storageStats.hasPersonalInfo ? "Profile completed" : "No profile data"}
+            onPress={() => { }}
+          />
+          <SettingRow
+            icon="restaurant"
+            title="Meal Data"
+            subtitle={storageStats.hasMeals ? "Meals saved" : "No meal data"}
+            onPress={() => { }}
+          />
+        </View>
+
+        {/* App Information */}
+        <Text style={styles.sectionTitle}>App Information</Text>
+        <View style={styles.settingGroup}>
+          <SettingRow
             icon="information-circle"
             title="Version"
             subtitle="1.0.0"
             showArrow={false}
           />
-          <SettingItem
+          <SettingRow
             icon="document-text"
             title="Privacy Policy"
-            onPress={() => {
-              // Open privacy policy
-            }}
+            onPress={() => { }}
           />
-          <SettingItem
+          <SettingRow
             icon="help-circle"
             title="Help & Support"
-            onPress={() => {
-              // Open help
-            }}
+            onPress={() => { }}
+          />
+        </View>
+
+        {/* Danger Zone */}
+        <Text style={styles.sectionTitle}>Danger Zone</Text>
+        <View style={styles.settingGroup}>
+          <SettingRow
+            icon="trash"
+            iconColor={AppColors.DANGER}
+            iconBg={AppColors.DANGER_LIGHT}
+            title="Clear All Data"
+            subtitle="Permanently delete all app data"
+            onPress={handleClearAllData}
+            danger
           />
         </View>
       </ScrollView>
 
-      {/* API Key Modal */}
       <ApiKeyModal />
     </View>
   );
@@ -425,174 +346,181 @@ export default SettingsScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#ffffffff",
+    backgroundColor: AppColors.BACKGROUND,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 20,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 16,
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#000000ff",
-  },
-  section: {
-    marginBottom: 24,
+    fontSize: 26,
+    fontWeight: "800",
+    color: AppColors.TEXT_PRIMARY,
+    letterSpacing: -0.5,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#000000ff",
-    marginHorizontal: 20,
-    marginBottom: 12,
+    fontSize: 13,
+    fontWeight: "700",
+    color: AppColors.TEXT_MUTED,
+    marginHorizontal: 24,
+    marginBottom: 10,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    marginTop: 8,
   },
-  settingItem: {
+  settingGroup: {
+    backgroundColor: AppColors.SURFACE,
+    marginHorizontal: 24,
+    borderRadius: 16,
+    marginBottom: 20,
+    overflow: "hidden",
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  settingRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#191645",
-    marginHorizontal: 20,
-    marginBottom: 1,
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: AppColors.BORDER,
   },
-  settingIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#ffffffff",
+  settingRowIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
   },
-  settingContent: {
+  settingRowContent: {
     flex: 1,
   },
-  settingTitle: {
-    fontSize: 16,
-    color: "#ffffffff",
+  settingRowTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: AppColors.TEXT_PRIMARY,
   },
-  settingSubtitle: {
+  settingRowSubtitle: {
     fontSize: 12,
-    color: "#e5e5e5",
+    color: AppColors.TEXT_SECONDARY,
     marginTop: 2,
   },
-  statsContainer: {
-    backgroundColor: "#191645",
-    marginHorizontal: 20,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 15,
+  statsCard: {
+    backgroundColor: AppColors.SURFACE,
+    marginHorizontal: 24,
+    borderRadius: 16,
+    marginBottom: 20,
+    paddingHorizontal: 16,
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  statItem: {
+  statsRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 8,
+    paddingVertical: 14,
   },
-  statLabel: {
+  statsRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: AppColors.BORDER,
+  },
+  statsLabel: {
     fontSize: 15,
-    color: "#ffffffff",
+    fontWeight: "500",
+    color: AppColors.TEXT_PRIMARY,
   },
-  statValue: {
+  statsBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+  },
+  statsBadgeText: {
     fontSize: 12,
+    fontWeight: "700",
   },
-  // Modal styles
+  // Modal
   modalContainer: {
     flex: 1,
-    backgroundColor: "#43c6ac",
+    backgroundColor: AppColors.BACKGROUND,
   },
   modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 20,
+    paddingVertical: 18,
+    backgroundColor: AppColors.SURFACE,
     borderBottomWidth: 1,
-    borderBottomColor: "#43c6ac",
+    borderBottomColor: AppColors.BORDER,
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#000000ff",
+    fontSize: 17,
+    fontWeight: "700",
+    color: AppColors.TEXT_PRIMARY,
   },
   modalContent: {
     flex: 1,
     paddingHorizontal: 20,
     paddingTop: 20,
   },
-  modalSection: {
+  modalInfoBox: {
+    flexDirection: "row",
+    gap: 12,
+    backgroundColor: AppColors.PRIMARY_LIGHT,
+    borderRadius: 14,
+    padding: 14,
     marginBottom: 24,
   },
-  modalSectionTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#000000ff",
-    marginBottom: 12,
-  },
-  modalText: {
+  modalInfoTitle: {
     fontSize: 14,
-    color: "#e5e5e5",
-    marginBottom: 8,
+    fontWeight: "700",
+    color: AppColors.PRIMARY,
+    marginBottom: 6,
+  },
+  modalInfoText: {
+    fontSize: 13,
+    color: AppColors.TEXT_SECONDARY,
     lineHeight: 20,
   },
   inputGroup: {
-    marginBottom: 24,
+    marginBottom: 20,
   },
   inputLabel: {
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: "600",
-    color: "#000000ff",
+    color: AppColors.TEXT_SECONDARY,
     marginBottom: 8,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
   textInput: {
-    backgroundColor: "white",
+    backgroundColor: AppColors.SURFACE,
     borderRadius: 12,
-    color: "black",
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 13,
     fontSize: 16,
-    borderWidth: 1,
-    borderColor: "#191645",
+    color: AppColors.TEXT_PRIMARY,
+    borderWidth: 1.5,
+    borderColor: AppColors.BORDER,
   },
   saveButton: {
-    backgroundColor: "#191645",
-    borderRadius: 12,
+    backgroundColor: AppColors.PRIMARY,
+    borderRadius: 14,
     paddingVertical: 16,
     alignItems: "center",
+    marginBottom: 24,
   },
   saveButtonText: {
-    color: "white",
+    color: "#fff",
     fontSize: 16,
-    fontWeight: "600",
-  },
-  dangerButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#191645", // Light orange background
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    marginTop: 12,
-    marginHorizontal: 20,
-  },
-  dangerButtonContent: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  dangerButtonText: {
-    marginLeft: 12,
-  },
-  dangerButtonTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#ffffffff",
-  },
-  dangerButtonSubtitle: {
-    fontSize: 12,
-    color: "#e5e5e5",
-    marginTop: 2,
+    fontWeight: "700",
   },
 });

@@ -1,4 +1,5 @@
 import { useMealPlan } from "@/components/MealPlanContext";
+import { AppColors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import {
@@ -13,28 +14,28 @@ const ProfileScreen = () => {
   const { getTotalNutrition, nutritionalData } = useMealPlan();
   const totalNutrition = getTotalNutrition();
 
-  const ProfileCard = ({
+  const StatCard = ({
     icon,
-    color,
+    iconColor,
+    iconBg,
     title,
     value,
     subtitle,
   }: {
     icon: string;
-    color: string;
+    iconColor: string;
+    iconBg: string;
     title: string;
     value: string;
     subtitle?: string;
   }) => (
-    <View style={styles.profileCard}>
-      <View style={[styles.profileIcon, { backgroundColor: color }]}>
-        <Ionicons name={icon as any} size={20} color="white" />
+    <View style={styles.statCard}>
+      <View style={[styles.statIcon, { backgroundColor: iconBg }]}>
+        <Ionicons name={icon as any} size={18} color={iconColor} />
       </View>
-      <View style={styles.profileContent}>
-        <Text style={styles.profileTitle}>{title}</Text>
-        <Text style={styles.profileValue}>{value}</Text>
-        {subtitle && <Text style={styles.profileSubtitle}>{subtitle}</Text>}
-      </View>
+      <Text style={styles.statTitle}>{title}</Text>
+      <Text style={styles.statValue}>{value}</Text>
+      {subtitle && <Text style={styles.statSubtitle}>{subtitle}</Text>}
     </View>
   );
 
@@ -49,102 +50,120 @@ const ProfileScreen = () => {
     description: string;
     achieved: boolean;
   }) => (
-    <View
-      style={[
-        styles.achievementCard,
-        achieved && styles.achievementCardAchieved,
-      ]}
-    >
+    <View style={[styles.achievementCard, !achieved && styles.achievementCardDimmed]}>
       <View
         style={[
           styles.achievementIcon,
-          achieved && styles.achievementIconAchieved,
+          { backgroundColor: achieved ? AppColors.PRIMARY_LIGHT : AppColors.BORDER },
         ]}
       >
         <Ionicons
           name={icon as any}
           size={20}
-          color={achieved ? "#43c6ac" : "#999"}
+          color={achieved ? AppColors.PRIMARY : AppColors.TEXT_MUTED}
         />
       </View>
       <View style={styles.achievementContent}>
-        <Text
-          style={[
-            styles.achievementTitle,
-            achieved && styles.achievementTitleAchieved,
-          ]}
-        >
+        <Text style={[styles.achievementTitle, !achieved && { color: AppColors.TEXT_MUTED }]}>
           {title}
         </Text>
         <Text style={styles.achievementDescription}>{description}</Text>
       </View>
+      {achieved && (
+        <View style={styles.achievedBadge}>
+          <Ionicons name="checkmark-circle" size={20} color={AppColors.SUCCESS} />
+        </View>
+      )}
     </View>
   );
 
+  const ActionButton = ({
+    icon,
+    label,
+  }: {
+    icon: string;
+    label: string;
+  }) => (
+    <TouchableOpacity style={styles.actionButton}>
+      <View style={styles.actionIcon}>
+        <Ionicons name={icon as any} size={20} color={AppColors.PRIMARY} />
+      </View>
+      <Text style={styles.actionText}>{label}</Text>
+      <Ionicons name="chevron-forward" size={18} color={AppColors.TEXT_MUTED} />
+    </TouchableOpacity>
+  );
+
+  const caloriePercent = nutritionalData.calories > 0
+    ? Math.round((totalNutrition.calories / nutritionalData.calories) * 100)
+    : 0;
+
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Profile</Text>
-          <TouchableOpacity style={styles.headerButton}>
-            <Ionicons name="settings-outline" size={24} color="#333" />
+          <TouchableOpacity style={styles.headerBtn}>
+            <Ionicons name="settings-outline" size={22} color={AppColors.TEXT_PRIMARY} />
           </TouchableOpacity>
         </View>
 
-        {/* User Info */}
-        <View style={styles.userSection}>
-          <View style={styles.avatarContainer}>
+        {/* User Card */}
+        <View style={styles.userCard}>
+          <View style={styles.avatarRing}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>T</Text>
             </View>
-            <View style={styles.userInfo}>
-              <Text style={styles.userName}>Tanim</Text>
-              <Text style={styles.userEmail}>tanim@example.com</Text>
-            </View>
           </View>
+          <View style={styles.userInfo}>
+            <Text style={styles.userName}>Tanim</Text>
+            <Text style={styles.userEmail}>tanim@example.com</Text>
+          </View>
+          <TouchableOpacity style={styles.editBtn}>
+            <Text style={styles.editBtnText}>Edit</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Stats Overview */}
-        <View style={styles.statsSection}>
-          <Text style={styles.sectionTitle}>Your Stats</Text>
-          <View style={styles.statsGrid}>
-            <ProfileCard
-              icon="flame"
-              color="#FFC107"
-              title="Total Calories"
-              value={`${totalNutrition.calories} kcal`}
-              subtitle={`${Math.round(
-                (totalNutrition.calories / nutritionalData.calories) * 100,
-              )}% of daily goal`}
-            />
-            <ProfileCard
-              icon="trophy"
-              color="#FFD700"
-              title="Streak"
-              value="7 days"
-              subtitle="Current streak"
-            />
-            <ProfileCard
-              icon="checkmark-circle"
-              color="#4CAF50"
-              title="Meals Completed"
-              value="3/4"
-              subtitle="Today's progress"
-            />
-            <ProfileCard
-              icon="trending-up"
-              color="#2196F3"
-              title="Weekly Average"
-              value="85%"
-              subtitle="Goal completion"
-            />
-          </View>
+        {/* Stats Grid */}
+        <Text style={styles.sectionTitle}>Your Stats</Text>
+        <View style={styles.statsGrid}>
+          <StatCard
+            icon="flame"
+            iconColor={AppColors.WARNING}
+            iconBg={AppColors.WARNING_LIGHT}
+            title="Calories"
+            value={`${totalNutrition.calories} kcal`}
+            subtitle={`${caloriePercent}% of goal`}
+          />
+          <StatCard
+            icon="trophy"
+            iconColor={AppColors.WARNING}
+            iconBg="#FEF9C3"
+            title="Streak"
+            value="7 days"
+            subtitle="Current"
+          />
+          <StatCard
+            icon="checkmark-circle"
+            iconColor={AppColors.SUCCESS}
+            iconBg={AppColors.SUCCESS_LIGHT}
+            title="Meals"
+            value="3/4"
+            subtitle="Today"
+          />
+          <StatCard
+            icon="trending-up"
+            iconColor={AppColors.INFO}
+            iconBg={AppColors.INFO_LIGHT}
+            title="Weekly"
+            value="85%"
+            subtitle="Avg goal"
+          />
         </View>
 
         {/* Achievements */}
-        <View style={styles.achievementsSection}>
-          <Text style={styles.sectionTitle}>Achievements</Text>
+        <Text style={[styles.sectionTitle, { marginTop: 8 }]}>Achievements</Text>
+        <View style={styles.achievementsContainer}>
           <AchievementCard
             icon="star"
             title="First Week"
@@ -167,38 +186,17 @@ const ProfileScreen = () => {
             icon="fitness"
             title="Consistency King"
             description="Plan meals for 30 consecutive days"
-            achieved={true}
+            achieved={false}
           />
         </View>
 
         {/* Quick Actions */}
-        <View style={styles.actionsSection}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <View style={styles.actionButtons}>
-            <TouchableOpacity style={styles.actionButton}>
-              <Ionicons name="person-outline" size={20} color="#43c6ac" />
-              <Text style={styles.actionText}>Edit Profile</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.actionButton}>
-              <Ionicons
-                name="notifications-outline"
-                size={20}
-                color="#43c6ac"
-              />
-              <Text style={styles.actionText}>Notifications</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.actionButton}>
-              <Ionicons name="help-circle-outline" size={20} color="#43c6ac" />
-              <Text style={styles.actionText}>Help & Support</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.actionButton}>
-              <Ionicons name="share-outline" size={20} color="#43c6ac" />
-              <Text style={styles.actionText}>Share Progress</Text>
-            </TouchableOpacity>
-          </View>
+        <Text style={[styles.sectionTitle, { marginTop: 8 }]}>Quick Actions</Text>
+        <View style={styles.actionsContainer}>
+          <ActionButton icon="person-outline" label="Edit Profile" />
+          <ActionButton icon="notifications-outline" label="Notifications" />
+          <ActionButton icon="help-circle-outline" label="Help & Support" />
+          <ActionButton icon="share-outline" label="Share Progress" />
         </View>
       </ScrollView>
     </View>
@@ -210,169 +208,215 @@ export default ProfileScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#ffffffff",
+    backgroundColor: AppColors.BACKGROUND,
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 20,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 16,
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#000000ff",
+    fontSize: 26,
+    fontWeight: "800",
+    color: AppColors.TEXT_PRIMARY,
+    letterSpacing: -0.5,
   },
-  headerButton: {
-    padding: 8,
-  },
-  userSection: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  avatarContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#191645",
-    borderRadius: 16,
-    padding: 20,
-  },
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: "#43c6ac",
+  headerBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: AppColors.SURFACE,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 16,
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  userCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: AppColors.SURFACE,
+    marginHorizontal: 24,
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 24,
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  avatarRing: {
+    padding: 3,
+    borderRadius: 35,
+    borderWidth: 2.5,
+    borderColor: AppColors.PRIMARY,
+    marginRight: 14,
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: AppColors.PRIMARY_LIGHT,
+    justifyContent: "center",
+    alignItems: "center",
   },
   avatarText: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#191645",
+    fontSize: 22,
+    fontWeight: "800",
+    color: AppColors.PRIMARY,
   },
   userInfo: {
     flex: 1,
   },
   userName: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#ffffffff",
-    marginBottom: 4,
-  },
-  userEmail: {
-    fontSize: 14,
-    color: "#e5e5e5",
-  },
-  statsSection: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
-  },
-  sectionTitle: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#282424ff",
-    marginBottom: 16,
-  },
-  statsGrid: {
-    gap: 12,
-  },
-  profileCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#191645",
-    borderRadius: 16,
-    padding: 16,
-  },
-  profileIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  profileContent: {
-    flex: 1,
-  },
-  profileTitle: {
-    fontSize: 14,
-    color: "#fff7f7ff",
-    marginBottom: 4,
-  },
-  profileValue: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#ffffffff",
+    fontWeight: "700",
+    color: AppColors.TEXT_PRIMARY,
     marginBottom: 2,
   },
-  profileSubtitle: {
-    fontSize: 12,
-    color: "#e5e5e5",
+  userEmail: {
+    fontSize: 13,
+    color: AppColors.TEXT_SECONDARY,
   },
-  achievementsSection: {
-    paddingHorizontal: 20,
-    marginBottom: 20,
+  editBtn: {
+    backgroundColor: AppColors.PRIMARY_LIGHT,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+  },
+  editBtnText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: AppColors.PRIMARY,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: AppColors.TEXT_PRIMARY,
+    marginHorizontal: 24,
+    marginBottom: 12,
+  },
+  statsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: 24,
+    gap: 12,
+    marginBottom: 24,
+  },
+  statCard: {
+    width: "47%",
+    backgroundColor: AppColors.SURFACE,
+    borderRadius: 18,
+    padding: 16,
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  statIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  statTitle: {
+    fontSize: 12,
+    color: AppColors.TEXT_SECONDARY,
+    fontWeight: "500",
+    marginBottom: 4,
+  },
+  statValue: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: AppColors.TEXT_PRIMARY,
+    marginBottom: 2,
+  },
+  statSubtitle: {
+    fontSize: 11,
+    color: AppColors.TEXT_MUTED,
+  },
+  achievementsContainer: {
+    paddingHorizontal: 24,
+    gap: 10,
+    marginBottom: 24,
   },
   achievementCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#191645",
+    backgroundColor: AppColors.SURFACE,
     borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
+    padding: 14,
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  achievementCardDimmed: {
     opacity: 0.6,
   },
-  achievementCardAchieved: {
-    opacity: 1,
-  },
   achievementIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#b23333ff",
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
-  },
-  achievementIconAchieved: {
-    backgroundColor: "#ffffffff",
   },
   achievementContent: {
     flex: 1,
   },
   achievementTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#811e1eff",
-    marginBottom: 4,
-  },
-  achievementTitleAchieved: {
-    color: "#ffffffff",
+    fontSize: 15,
+    fontWeight: "700",
+    color: AppColors.TEXT_PRIMARY,
+    marginBottom: 2,
   },
   achievementDescription: {
     fontSize: 12,
-    color: "#e5e5e5",
+    color: AppColors.TEXT_SECONDARY,
   },
-  actionsSection: {
-    paddingHorizontal: 20,
+  achievedBadge: {
+    marginLeft: 8,
   },
-  actionButtons: {
-    gap: 12,
+  actionsContainer: {
+    paddingHorizontal: 24,
+    gap: 10,
   },
   actionButton: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#191645",
+    backgroundColor: AppColors.SURFACE,
     borderRadius: 16,
-    padding: 16,
-    gap: 12,
+    padding: 14,
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  actionIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: AppColors.PRIMARY_LIGHT,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
   },
   actionText: {
+    flex: 1,
     fontSize: 15,
-    color: "#e5e5e5",
-    fontWeight: "100",
+    fontWeight: "600",
+    color: AppColors.TEXT_PRIMARY,
   },
 });

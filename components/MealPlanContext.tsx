@@ -1,13 +1,17 @@
 import StorageService from "@/services/StorageService";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
 } from "react";
 
-interface FoodItem {
+export interface FoodItem {
   id: string;
   name: string;
   calories: number;
@@ -17,7 +21,7 @@ interface FoodItem {
   category: string;
 }
 
-interface Meal {
+export interface Meal {
   id: string;
   title: string;
   time: string;
@@ -42,11 +46,36 @@ interface PersonalInfo {
   goal: string;
   dietaryRestrictions: string[];
   allergies: string[];
-  targetCalories: string; // Calculated automatically based on user data
+  targetCalories: string;
 }
+
+export const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEK_PLAN_KEY = "@week_plan";
+const SAVE_DEBOUNCE_MS = 800;
+
+const defaultMeals = (): Meal[] => [
+  { id: "breakfast", title: "Breakfast", time: "7 AM", hasFood: false },
+  { id: "lunch", title: "Lunch", time: "12 PM", hasFood: false },
+  { id: "snacks", title: "Snacks", time: "3 PM", hasFood: false },
+  { id: "dinner", title: "Dinner", time: "7 PM", hasFood: false },
+];
+
+const defaultWeekPlan = (): Record<string, Meal[]> => {
+  const plan: Record<string, Meal[]> = {};
+  WEEK_DAYS.forEach((d) => { plan[d] = defaultMeals(); });
+  return plan;
+};
+
+const getTodayKey = (): string => {
+  const day = new Date().getDay(); // 0=Sun … 6=Sat
+  return WEEK_DAYS[day === 0 ? 6 : day - 1];
+};
 
 interface MealPlanContextType {
   meals: Meal[];
+  weekPlan: Record<string, Meal[]>;
+  selectedDay: string;
+  setSelectedDay: (day: string) => void;
   nutritionalData: NutritionalData;
   personalInfo: PersonalInfo | null;
   isLoading: boolean;
@@ -70,122 +99,85 @@ interface MealPlanContextType {
   loadMealsFromStorage: () => Promise<void>;
 }
 
-const MealPlanContext = createContext<MealPlanContextType | undefined>(
-  undefined,
-);
+const MealPlanContext = createContext<MealPlanContextType | undefined>(undefined);
 
-interface MealPlanProviderProps {
-  children: ReactNode;
-}
-
-export const MealPlanProvider: React.FC<MealPlanProviderProps> = ({
-  children,
-}) => {
-  const [meals, setMeals] = useState<Meal[]>([
-    {
-      id: "breakfast",
-      title: "Breakfast",
-      time: "7 AM",
-      hasFood: false,
-    },
-    {
-      id: "lunch",
-      title: "Lunch",
-      time: "12 PM",
-      hasFood: false,
-    },
-    {
-      id: "snacks",
-      title: "Snacks",
-      time: "3 PM",
-      hasFood: false,
-    },
-    {
-      id: "dinner",
-      title: "Dinner",
-      time: "7 PM",
-      hasFood: false,
-    },
-  ]);
-
-  const [nutritionalData, setNutritionalData] = useState<NutritionalData>({
-    calories: 2000,
-    protein: 50,
-    carbs: 250,
-    fat: 65,
-  });
-
-  // Calculate target nutrition based on personal info
-  const calculateTargetNutrition = (
-    personalInfo: PersonalInfo,
-  ): NutritionalData => {
-    const targetCalories = parseInt(personalInfo.targetCalories);
-
-    // Calculate macronutrient ratios based on goal
-    let proteinRatio = 0.25; // 25% default
-    let carbsRatio = 0.55; // 55% default
-    let fatRatio = 0.2; // 20% default
-
-    switch (personalInfo.goal) {
-      case "lose_weight":
-        proteinRatio = 0.3; // Higher protein for satiety
-        carbsRatio = 0.45;
-        fatRatio = 0.25;
-        break;
-      case "gain_weight":
-      case "build_muscle":
-        proteinRatio = 0.3; // Higher protein for muscle building
-        carbsRatio = 0.5;
-        fatRatio = 0.2;
-        break;
-      case "maintain_weight":
-        proteinRatio = 0.25;
-        carbsRatio = 0.55;
-        fatRatio = 0.2;
-        break;
-      case "improve_health":
-        proteinRatio = 0.25;
-        carbsRatio = 0.5;
-        fatRatio = 0.25;
-        break;
-    }
-
-    // Calculate grams (1g protein = 4 cal, 1g carbs = 4 cal, 1g fat = 9 cal)
-    const proteinGrams = Math.round((targetCalories * proteinRatio) / 4);
-    const carbsGrams = Math.round((targetCalories * carbsRatio) / 4);
-    const fatGrams = Math.round((targetCalories * fatRatio) / 9);
-
-    return {
-      calories: targetCalories,
-      protein: proteinGrams,
-      carbs: carbsGrams,
-      fat: fatGrams,
-    };
+const calculateTargetNutrition = (info: PersonalInfo): NutritionalData => {
+  const targetCalories = parseInt(info.targetCalories) || 2000;
+  let proteinRatio = 0.25, carbsRatio = 0.55, fatRatio = 0.2;
+  switch (info.goal) {
+    case "lose_weight": proteinRatio = 0.3; carbsRatio = 0.45; fatRatio = 0.25; break;
+    case "gain_weight":
+    case "build_muscle": proteinRatio = 0.3; carbsRatio = 0.5; fatRatio = 0.2; break;
+    case "improve_health": proteinRatio = 0.25; carbsRatio = 0.5; fatRatio = 0.25; break;
+  }
+  return {
+    calories: targetCalories,
+    protein: Math.round((targetCalories * proteinRatio) / 4),
+    carbs: Math.round((targetCalories * carbsRatio) / 4),
+    fat: Math.round((targetCalories * fatRatio) / 9),
   };
+};
 
+export const MealPlanProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [weekPlan, setWeekPlan] = useState<Record<string, Meal[]>>(defaultWeekPlan());
+  const [selectedDay, setSelectedDay] = useState<string>(getTodayKey());
+  const [nutritionalData, setNutritionalData] = useState<NutritionalData>({
+    calories: 2000, protein: 125, carbs: 275, fat: 44,
+  });
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load data on app start
-  useEffect(() => {
-    loadInitialData();
+  // Derive current day's meals — memo so it only recomputes when weekPlan/selectedDay changes
+  const meals = useMemo(() => weekPlan[selectedDay] ?? defaultMeals(), [weekPlan, selectedDay]);
+
+  // ─── Debounced Save ─────────────────────────────────────────────────
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const debouncedSaveWeekPlan = useCallback((plan: Record<string, Meal[]>) => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(async () => {
+      try {
+        await AsyncStorage.setItem(WEEK_PLAN_KEY, JSON.stringify(plan));
+      } catch (error) {
+        console.error("Error saving week plan:", error);
+      }
+    }, SAVE_DEBOUNCE_MS);
   }, []);
+
+  useEffect(() => {
+    if (!isLoading) debouncedSaveWeekPlan(weekPlan);
+  }, [weekPlan, isLoading, debouncedSaveWeekPlan]);
+
+  // ─── Load ────────────────────────────────────────────────────────────
+  useEffect(() => { loadInitialData(); }, []);
 
   const loadInitialData = async () => {
     try {
       setIsLoading(true);
 
-      // Load personal info
-      const savedPersonalInfo = await StorageService.getPersonalInfo();
+      // Run both loads in parallel
+      const [savedPersonalInfo, rawWeek, oldMeals] = await Promise.all([
+        StorageService.getPersonalInfo(),
+        AsyncStorage.getItem(WEEK_PLAN_KEY),
+        StorageService.getMeals(), // backward compat
+      ]);
+
       if (savedPersonalInfo) {
         setPersonalInfo(savedPersonalInfo);
-        setNutritionalData(calculateTargetNutrition(savedPersonalInfo)); // Update nutritional data on load
+        setNutritionalData(calculateTargetNutrition(savedPersonalInfo));
       }
 
-      // Load meals
-      const savedMeals = await StorageService.getMeals();
-      if (savedMeals) {
-        setMeals(savedMeals);
+      if (rawWeek) {
+        try {
+          const parsed = JSON.parse(rawWeek);
+          const merged = defaultWeekPlan();
+          WEEK_DAYS.forEach((d) => { if (parsed[d]) merged[d] = parsed[d]; });
+          setWeekPlan(merged);
+        } catch { }
+      } else if (oldMeals) {
+        // Migrate old single-day data into today's slot
+        const today = getTodayKey();
+        setWeekPlan((prev) => ({ ...prev, [today]: oldMeals }));
       }
     } catch (error) {
       console.error("Error loading initial data:", error);
@@ -194,56 +186,52 @@ export const MealPlanProvider: React.FC<MealPlanProviderProps> = ({
     }
   };
 
-  const updateMeal = (mealId: string, food: FoodItem) => {
-    setMeals((prevMeals) =>
-      prevMeals.map((meal) =>
-        meal.id === mealId ? { ...meal, food, hasFood: true } : meal,
+  // ─── Meal operations ─────────────────────────────────────────────────
+  const updateMeal = useCallback((mealId: string, food: FoodItem) => {
+    setWeekPlan((prev) => ({
+      ...prev,
+      [selectedDay]: (prev[selectedDay] ?? defaultMeals()).map((m) =>
+        m.id === mealId ? { ...m, food, hasFood: true } : m,
       ),
-    );
-  };
+    }));
+  }, [selectedDay]);
 
-  const removeMeal = (mealId: string) => {
-    setMeals((prevMeals) =>
-      prevMeals.map((meal) =>
-        meal.id === mealId
-          ? { ...meal, food: undefined, hasFood: false }
-          : meal,
+  const removeMeal = useCallback((mealId: string) => {
+    setWeekPlan((prev) => ({
+      ...prev,
+      [selectedDay]: (prev[selectedDay] ?? defaultMeals()).map((m) =>
+        m.id === mealId ? { ...m, food: undefined, hasFood: false } : m,
       ),
-    );
-  };
+    }));
+  }, [selectedDay]);
 
-  const addCustomMeal = (
-    mealId: string,
-    foodName: string,
-    calories: number,
-    protein: number,
-    carbs: number,
-    fat: number,
+  const addCustomMeal = useCallback((
+    mealId: string, foodName: string, calories: number,
+    protein: number, carbs: number, fat: number,
   ) => {
     const customFood: FoodItem = {
-      id: `custom-${Date.now()}`,
-      name: foodName,
-      calories,
-      protein,
-      carbs,
-      fat,
-      category: "custom",
+      id: `custom-${Date.now()}`, name: foodName,
+      calories, protein, carbs, fat, category: "custom",
     };
-    updateMeal(mealId, customFood);
-  };
+    setWeekPlan((prev) => ({
+      ...prev,
+      [selectedDay]: (prev[selectedDay] ?? defaultMeals()).map((m) =>
+        m.id === mealId ? { ...m, food: customFood, hasFood: true } : m,
+      ),
+    }));
+  }, [selectedDay]);
 
-  const clearAllMeals = () => {
-    setMeals((prevMeals) =>
-      prevMeals.map((meal) => ({
-        ...meal,
-        food: undefined,
-        hasFood: false,
+  const clearAllMeals = useCallback(() => {
+    setWeekPlan((prev) => ({
+      ...prev,
+      [selectedDay]: (prev[selectedDay] ?? defaultMeals()).map((m) => ({
+        ...m, food: undefined, hasFood: false,
       })),
-    );
-  };
+    }));
+  }, [selectedDay]);
 
-  const getTotalNutrition = (): NutritionalData => {
-    return meals.reduce(
+  const getTotalNutrition = useCallback((): NutritionalData =>
+    meals.reduce(
       (total, meal) => {
         if (meal.food) {
           total.calories += meal.food.calories;
@@ -254,102 +242,51 @@ export const MealPlanProvider: React.FC<MealPlanProviderProps> = ({
         return total;
       },
       { calories: 0, protein: 0, carbs: 0, fat: 0 },
-    );
-  };
+    ),
+    [meals]);
 
-  const savePersonalInfo = async (info: PersonalInfo) => {
-    try {
-      await StorageService.savePersonalInfo(info);
-      setPersonalInfo(info);
-      setNutritionalData(calculateTargetNutrition(info)); // Update nutritional data on save
-    } catch (error) {
-      console.error("Error saving personal info:", error);
-      throw error;
-    }
-  };
+  // ─── Personal info ────────────────────────────────────────────────────
+  const savePersonalInfo = useCallback(async (info: PersonalInfo) => {
+    await StorageService.savePersonalInfo(info);
+    setPersonalInfo(info);
+    setNutritionalData(calculateTargetNutrition(info));
+  }, []);
 
-  const loadPersonalInfo = async (): Promise<PersonalInfo | null> => {
-    try {
-      const info = await StorageService.getPersonalInfo();
-      if (info) {
-        setPersonalInfo(info);
-        setNutritionalData(calculateTargetNutrition(info)); // Update nutritional data on load
-      }
-      return info;
-    } catch (error) {
-      console.error("Error loading personal info:", error);
-      return null;
-    }
-  };
+  const loadPersonalInfo = useCallback(async (): Promise<PersonalInfo | null> => {
+    const info = await StorageService.getPersonalInfo();
+    if (info) { setPersonalInfo(info); setNutritionalData(calculateTargetNutrition(info)); }
+    return info;
+  }, []);
 
-  const clearPersonalInfo = async () => {
-    try {
-      await StorageService.clearPersonalInfo();
-      setPersonalInfo(null);
-    } catch (error) {
-      console.error("Error clearing personal info:", error);
-    }
-  };
+  const clearPersonalInfo = useCallback(async () => {
+    await StorageService.clearPersonalInfo();
+    setPersonalInfo(null);
+  }, []);
 
-  const hasCompletedSetup = async (): Promise<boolean> => {
-    return await StorageService.hasCompletedSetup();
-  };
+  const hasCompletedSetup = useCallback(() => StorageService.hasCompletedSetup(), []);
+  const saveMealsToStorage = useCallback(async () => {
+    await AsyncStorage.setItem(WEEK_PLAN_KEY, JSON.stringify(weekPlan));
+  }, [weekPlan]);
+  const loadMealsFromStorage = useCallback(async () => { /* handled by loadInitialData */ }, []);
 
-  const saveMealsToStorage = async () => {
-    try {
-      await StorageService.saveMeals(meals);
-    } catch (error) {
-      console.error("Error saving meals to storage:", error);
-    }
-  };
+  const value = useMemo<MealPlanContextType>(() => ({
+    meals, weekPlan, selectedDay, setSelectedDay,
+    nutritionalData, personalInfo, isLoading,
+    updateMeal, removeMeal, getTotalNutrition, addCustomMeal, clearAllMeals,
+    savePersonalInfo, loadPersonalInfo, clearPersonalInfo,
+    hasCompletedSetup, saveMealsToStorage, loadMealsFromStorage,
+  }), [
+    meals, weekPlan, selectedDay, nutritionalData, personalInfo, isLoading,
+    updateMeal, removeMeal, getTotalNutrition, addCustomMeal, clearAllMeals,
+    savePersonalInfo, loadPersonalInfo, clearPersonalInfo,
+    hasCompletedSetup, saveMealsToStorage, loadMealsFromStorage,
+  ]);
 
-  const loadMealsFromStorage = async () => {
-    try {
-      const savedMeals = await StorageService.getMeals();
-      if (savedMeals) {
-        setMeals(savedMeals);
-      }
-    } catch (error) {
-      console.error("Error loading meals from storage:", error);
-    }
-  };
-
-  // Auto-save meals when they change
-  useEffect(() => {
-    if (!isLoading) {
-      saveMealsToStorage();
-    }
-  }, [meals, isLoading]);
-
-  const value: MealPlanContextType = {
-    meals,
-    nutritionalData,
-    personalInfo,
-    isLoading,
-    updateMeal,
-    removeMeal,
-    getTotalNutrition,
-    addCustomMeal,
-    clearAllMeals,
-    savePersonalInfo,
-    loadPersonalInfo,
-    clearPersonalInfo,
-    hasCompletedSetup,
-    saveMealsToStorage,
-    loadMealsFromStorage,
-  };
-
-  return (
-    <MealPlanContext.Provider value={value}>
-      {children}
-    </MealPlanContext.Provider>
-  );
+  return <MealPlanContext.Provider value={value}>{children}</MealPlanContext.Provider>;
 };
 
 export const useMealPlan = (): MealPlanContextType => {
   const context = useContext(MealPlanContext);
-  if (context === undefined) {
-    throw new Error("useMealPlan must be used within a MealPlanProvider");
-  }
+  if (!context) throw new Error("useMealPlan must be used within a MealPlanProvider");
   return context;
 };
