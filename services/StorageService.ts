@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 
 interface PersonalInfo {
@@ -42,7 +43,8 @@ class StorageService {
   // Personal Information Storage
   async savePersonalInfo(personalInfo: PersonalInfo): Promise<void> {
     try {
-      await SecureStore.setItemAsync(
+      // AsyncStorage: included in Android Auto Backup
+      await AsyncStorage.setItem(
         this.PERSONAL_INFO_KEY,
         JSON.stringify(personalInfo),
       );
@@ -53,7 +55,7 @@ class StorageService {
 
   async getPersonalInfo(): Promise<PersonalInfo | null> {
     try {
-      const data = await SecureStore.getItemAsync(this.PERSONAL_INFO_KEY);
+      const data = await AsyncStorage.getItem(this.PERSONAL_INFO_KEY);
       return data ? JSON.parse(data) : null;
     } catch (error) {
       console.error("Error getting personal info:", error);
@@ -63,7 +65,7 @@ class StorageService {
 
   async clearPersonalInfo(): Promise<void> {
     try {
-      await SecureStore.deleteItemAsync(this.PERSONAL_INFO_KEY);
+      await AsyncStorage.removeItem(this.PERSONAL_INFO_KEY);
     } catch (error) {
       console.error("Error clearing personal info:", error);
     }
@@ -72,7 +74,8 @@ class StorageService {
   // Meals Data Storage
   async saveMeals(meals: Meal[]): Promise<void> {
     try {
-      await SecureStore.setItemAsync(this.MEALS_KEY, JSON.stringify(meals));
+      // AsyncStorage: included in Android Auto Backup
+      await AsyncStorage.setItem(this.MEALS_KEY, JSON.stringify(meals));
     } catch (error) {
       console.error("Error saving meals:", error);
     }
@@ -80,7 +83,7 @@ class StorageService {
 
   async getMeals(): Promise<Meal[] | null> {
     try {
-      const data = await SecureStore.getItemAsync(this.MEALS_KEY);
+      const data = await AsyncStorage.getItem(this.MEALS_KEY);
       return data ? JSON.parse(data) : null;
     } catch (error) {
       console.error("Error getting meals:", error);
@@ -90,42 +93,17 @@ class StorageService {
 
   async clearMeals(): Promise<void> {
     try {
-      await SecureStore.deleteItemAsync(this.MEALS_KEY);
+      await AsyncStorage.removeItem(this.MEALS_KEY);
     } catch (error) {
       console.error("Error clearing meals:", error);
-    }
-  }
-
-  // Gemini API Key Storage
-  async saveGeminiApiKey(apiKey: string): Promise<void> {
-    try {
-      await SecureStore.setItemAsync(this.GEMINI_API_KEY, apiKey);
-    } catch (error) {
-      console.error("Error saving Gemini API key:", error);
-    }
-  }
-
-  async getGeminiApiKey(): Promise<string | null> {
-    try {
-      return await SecureStore.getItemAsync(this.GEMINI_API_KEY);
-    } catch (error) {
-      console.error("Error getting Gemini API key:", error);
-      return null;
-    }
-  }
-
-  async clearGeminiApiKey(): Promise<void> {
-    try {
-      await SecureStore.deleteItemAsync(this.GEMINI_API_KEY);
-    } catch (error) {
-      console.error("Error clearing Gemini API key:", error);
     }
   }
 
   // First Time User Flag
   async setFirstTimeUser(isFirstTime: boolean): Promise<void> {
     try {
-      await SecureStore.setItemAsync(
+      // AsyncStorage: included in Android Auto Backup
+      await AsyncStorage.setItem(
         this.FIRST_TIME_USER,
         JSON.stringify(isFirstTime),
       );
@@ -136,7 +114,7 @@ class StorageService {
 
   async isFirstTimeUser(): Promise<boolean> {
     try {
-      const data = await SecureStore.getItemAsync(this.FIRST_TIME_USER);
+      const data = await AsyncStorage.getItem(this.FIRST_TIME_USER);
       return data ? JSON.parse(data) : true;
     } catch (error) {
       console.error("Error getting first time user flag:", error);
@@ -150,8 +128,7 @@ class StorageService {
       await Promise.all([
         this.clearPersonalInfo(),
         this.clearMeals(),
-        this.clearGeminiApiKey(),
-        SecureStore.deleteItemAsync(this.FIRST_TIME_USER),
+        AsyncStorage.removeItem(this.FIRST_TIME_USER),
       ]);
     } catch (error) {
       console.error("Error clearing all data:", error);
@@ -162,26 +139,22 @@ class StorageService {
   async exportData(): Promise<{
     personalInfo: PersonalInfo | null;
     meals: Meal[] | null;
-    hasApiKey: boolean;
   }> {
     try {
-      const [personalInfo, meals, apiKey] = await Promise.all([
+      const [personalInfo, meals] = await Promise.all([
         this.getPersonalInfo(),
         this.getMeals(),
-        this.getGeminiApiKey(),
       ]);
 
       return {
         personalInfo,
         meals,
-        hasApiKey: !!apiKey,
       };
     } catch (error) {
       console.error("Error exporting data:", error);
       return {
         personalInfo: null,
         meals: null,
-        hasApiKey: false,
       };
     }
   }
@@ -216,7 +189,8 @@ class StorageService {
   // Generic key-value storage (for week plan etc.)
   async getItem(key: string): Promise<string | null> {
     try {
-      return await SecureStore.getItemAsync(key);
+      // AsyncStorage: included in Android Auto Backup
+      return await AsyncStorage.getItem(key);
     } catch {
       return null;
     }
@@ -224,7 +198,7 @@ class StorageService {
 
   async setItem(key: string, value: string): Promise<void> {
     try {
-      await SecureStore.setItemAsync(key, value);
+      await AsyncStorage.setItem(key, value);
     } catch (error) {
       console.error(`Error setting item ${key}:`, error);
     }
@@ -241,33 +215,29 @@ class StorageService {
     }
   }
 
-  // Get storage statistics
+  //  // Storage Stats
   async getStorageStats(): Promise<{
     hasPersonalInfo: boolean;
     hasMeals: boolean;
-    hasApiKey: boolean;
     isFirstTime: boolean;
   }> {
     try {
-      const [personalInfo, meals, apiKey, isFirstTime] = await Promise.all([
+      const [personalInfo, meals, firstTime] = await Promise.all([
         this.getPersonalInfo(),
         this.getMeals(),
-        this.getGeminiApiKey(),
         this.isFirstTimeUser(),
       ]);
 
       return {
         hasPersonalInfo: !!personalInfo,
-        hasMeals: !!meals,
-        hasApiKey: !!apiKey,
-        isFirstTime,
+        hasMeals: meals && meals.length > 0,
+        isFirstTime: firstTime,
       };
     } catch (error) {
       console.error("Error getting storage stats:", error);
       return {
         hasPersonalInfo: false,
         hasMeals: false,
-        hasApiKey: false,
         isFirstTime: true,
       };
     }

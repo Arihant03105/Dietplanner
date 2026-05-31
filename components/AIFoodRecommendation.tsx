@@ -67,7 +67,6 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
   const [recommendations, setRecommendations] = useState<FoodItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
-  const [hasApiKey, setHasApiKey] = useState(false);
   const [hasCompletedSetup, setHasCompletedSetup] = useState(false);
   // Budget
   const [budget, setBudget] = useState("");
@@ -87,21 +86,13 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
 
   const initAndAutoGenerate = async () => {
     // Load all required data in parallel
-    const [hasSetup, apiKey, info] = await Promise.all([
+    const [hasSetup, info] = await Promise.all([
       StorageService.hasCompletedSetup(),
-      StorageService.getGeminiApiKey(),
       StorageService.getPersonalInfo(),
     ]);
 
     setHasCompletedSetup(hasSetup);
     setPersonalInfo(info);
-
-    if (apiKey) {
-      try { GeminiService.setApiKey(apiKey); setHasApiKey(true); } catch { setHasApiKey(false); return; }
-    } else {
-      setHasApiKey(false);
-      return;
-    }
 
     if (!hasSetup || !info) return;
 
@@ -115,19 +106,6 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
   const checkSetupStatus = async () => {
     const hasSetup = await StorageService.hasCompletedSetup();
     setHasCompletedSetup(hasSetup);
-  };
-
-  const checkApiKey = async () => {
-    const apiKey = await StorageService.getGeminiApiKey();
-    setHasApiKey(!!apiKey);
-    if (apiKey) {
-      try {
-        GeminiService.setApiKey(apiKey);
-      } catch (error) {
-        console.error("Error setting API key:", error);
-        setHasApiKey(false);
-      }
-    }
   };
 
   const loadPersonalInfo = async () => {
@@ -147,17 +125,6 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
       );
       return;
     }
-    if (!hasApiKey) {
-      Alert.alert(
-        "API Key Required",
-        "Please set your Gemini API key in Settings to use AI recommendations.",
-        [
-          { text: "Cancel", style: "cancel" },
-          { text: "Go to Settings", onPress: () => onClose() },
-        ]
-      );
-      return;
-    }
     await generateRecommendations();
   };
 
@@ -167,18 +134,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
       setPersonalInfo(info);
       setHasCompletedSetup(true);
       setShowPersonalInfoModal(false);
-      await checkApiKey();
-      if (!hasApiKey) {
-        Alert.alert(
-          "API Key Required",
-          "Great! Your profile is set up. Now please set your Gemini API key in Settings.",
-          [
-            { text: "Later", style: "cancel" },
-            { text: "Go to Settings", onPress: () => onClose() },
-          ]
-        );
-        return;
-      }
+      
       await generateRecommendations();
     } catch (error) {
       console.error("Error saving personal info:", error);
@@ -211,14 +167,6 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
     } catch (error) {
       console.error("Error generating recommendations:", error);
       if (error instanceof Error) {
-        if (error.message.includes("API key")) {
-          Alert.alert(
-            "API Key Error",
-            "Please check your Gemini API key in Settings and try again.",
-            [{ text: "OK" }]
-          );
-          return;
-        }
         if (error.message.includes("busy") || error.message.includes("overloaded")) {
           Alert.alert(
             "Service Busy",
@@ -528,26 +476,13 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
             />
           )}
 
-          {hasCompletedSetup && !hasApiKey && (
-            <StatusCard
-              icon="key-outline"
-              iconColor={AppColors.WARNING}
-              iconBg="#FEF3C7"
-              title="Add Your Gemini API Key"
-              description="Your profile is ready! Add a free Gemini API key in Settings to unlock AI-powered meal suggestions."
-              buttonLabel="Go to Settings"
-              buttonIcon="settings-outline"
-              onButtonPress={onClose}
-            />
-          )}
-
-          {hasCompletedSetup && hasApiKey && (
+          {hasCompletedSetup && (
             <StatusCard
               icon="checkmark-circle-outline"
               iconColor={AppColors.SUCCESS}
               iconBg={AppColors.SUCCESS_LIGHT}
               title="Ready to Generate!"
-              description={`Profile complete and API key configured. Let's create personalised ${selectedMealType} recommendations for you.`}
+              description={`Profile complete. Let's create personalised ${selectedMealType} recommendations for you.`}
               buttonLabel="Set Budget & Generate"
               buttonIcon="wallet-outline"
               onButtonPress={() => setShowBudgetInput(true)}

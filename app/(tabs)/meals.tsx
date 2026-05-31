@@ -1,5 +1,6 @@
 import AIFoodRecommendation from "@/components/AIFoodRecommendation";
 import { useMealPlan, WEEK_DAYS } from "@/components/MealPlanContext";
+import PersonalInfoModal from "@/components/PersonalInfoModal";
 import { AppColors } from "@/constants/Colors";
 import StorageService from "@/services/StorageService";
 import { Ionicons } from "@expo/vector-icons";
@@ -20,6 +21,7 @@ import {
 const MealsScreen = () => {
   const [showAIRecommendations, setShowAIRecommendations] = useState(false);
   const [showCustomMealModal, setShowCustomMealModal] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const [selectedMealId, setSelectedMealId] = useState<string | null>(null);
   const [customMealData, setCustomMealData] = useState({
     name: "",
@@ -30,7 +32,6 @@ const MealsScreen = () => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [hasCompletedSetup, setHasCompletedSetup] = useState(false);
-  const [hasApiKey, setHasApiKey] = useState(false);
 
   const {
     meals,
@@ -40,6 +41,7 @@ const MealsScreen = () => {
     addCustomMeal,
     clearAllMeals,
     personalInfo,
+    savePersonalInfo,
     isLoading: contextLoading,
     selectedDay,
     setSelectedDay,
@@ -53,12 +55,8 @@ const MealsScreen = () => {
 
   const checkSetupStatus = async () => {
     try {
-      const [hasSetup, apiKey] = await Promise.all([
-        StorageService.hasCompletedSetup(),
-        StorageService.getGeminiApiKey(),
-      ]);
+      const hasSetup = await StorageService.hasCompletedSetup();
       setHasCompletedSetup(hasSetup);
-      setHasApiKey(!!apiKey);
     } catch (error) {
       console.error("Error checking setup status:", error);
     }
@@ -122,22 +120,12 @@ const MealsScreen = () => {
           { text: "Cancel", style: "cancel" },
           {
             text: "Complete Setup", onPress: () => {
-              setSelectedMealId("breakfast");
-              setShowAIRecommendations(true);
+              setShowProfileModal(true);
             }
           },
         ],
       );
       return;
-    }
-    if (!hasApiKey) {
-      Alert.alert(
-        "API Key Required",
-        "Please set your Gemini API key in Settings to use AI recommendations.",
-        [{ text: "OK" }],
-      );
-      return;
-    }
     // Set default meal slot so food can be added when selected
     setSelectedMealId((prev) => prev ?? "breakfast");
     setShowAIRecommendations(true);
@@ -165,6 +153,17 @@ const MealsScreen = () => {
             <TouchableOpacity
               style={[styles.mealActionBtn, { backgroundColor: AppColors.PRIMARY_LIGHT }]}
               onPress={() => {
+                if (!hasCompletedSetup) {
+                  Alert.alert(
+                    "Profile Setup Required",
+                    "Please complete your profile setup first.",
+                    [
+                      { text: "Cancel", style: "cancel" },
+                      { text: "Complete Setup", onPress: () => setShowProfileModal(true) },
+                    ]
+                  );
+                  return;
+                }
                 setSelectedMealId(meal.id);
                 setShowAIRecommendations(true);
               }}
@@ -387,6 +386,17 @@ const MealsScreen = () => {
           <TouchableOpacity
             style={styles.secondaryActionBtn}
             onPress={() => {
+              if (!hasCompletedSetup) {
+                Alert.alert(
+                  "Profile Setup Required",
+                  "Please complete your profile setup first.",
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    { text: "Complete Setup", onPress: () => setShowProfileModal(true) },
+                  ]
+                );
+                return;
+              }
               setSelectedMealId("breakfast");
               setShowCustomMealModal(true);
             }}
@@ -423,6 +433,18 @@ const MealsScreen = () => {
 
       {/* Custom Meal Modal */}
       <CustomMealModal />
+
+      {/* Profile Setup Modal */}
+      <PersonalInfoModal
+        visible={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+        initialData={personalInfo}
+        onComplete={async (info) => {
+          await savePersonalInfo(info);
+          setShowProfileModal(false);
+          await checkSetupStatus(); // Re-check setup status so it immediately unlocks features
+        }}
+      />
     </SafeAreaView>
   );
 };

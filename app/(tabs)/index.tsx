@@ -207,9 +207,9 @@ const HomeScreen = ({ onNavigate }: { onNavigate?: (tab: string) => void }) => {
               </Text>
               <TouchableOpacity
                 style={styles.setupButton}
-                onPress={() => onNavigate?.("meals")}
+                onPress={() => onNavigate?.("profile")}
               >
-                <Text style={styles.setupButtonText}>Go to Meals & Setup</Text>
+                <Text style={styles.setupButtonText}>Go to Profile</Text>
               </TouchableOpacity>
             </View>
           )}

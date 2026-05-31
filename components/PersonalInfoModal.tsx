@@ -29,26 +29,87 @@ interface PersonalInfoModalProps {
   visible: boolean;
   onClose: () => void;
   onComplete: (info: PersonalInfo) => void;
+  initialData?: PersonalInfo | null;
 }
+
+// Reusable input field component defined OUTSIDE to prevent keyboard dismissal
+const InputField = ({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  numeric = false,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder: string;
+  numeric?: boolean;
+}) => (
+  <View style={styles.inputGroup}>
+    <Text style={styles.inputLabel}>{label}</Text>
+    <TextInput
+      style={styles.textInput}
+      value={value}
+      onChangeText={onChangeText}
+      placeholder={placeholder}
+      placeholderTextColor={AppColors.TEXT_MUTED}
+      keyboardType={numeric ? "numeric" : "default"}
+    />
+  </View>
+);
 
 const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
   visible,
   onClose,
   onComplete,
+  initialData,
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
-    name: "",
-    age: "",
-    gender: "",
-    weight: "",
-    height: "",
-    activityLevel: "",
-    goal: "",
-    dietaryRestrictions: [],
-    allergies: [],
-    targetCalories: "",
-  });
+  const [personalInfo, setPersonalInfo] = useState<PersonalInfo>(
+    initialData || {
+      name: "",
+      age: "",
+      gender: "",
+      weight: "",
+      height: "",
+      activityLevel: "",
+      goal: "",
+      dietaryRestrictions: [],
+      allergies: [],
+      targetCalories: "",
+    }
+  );
+
+  // Update state when initialData changes or modal becomes visible
+  React.useEffect(() => {
+    if (visible) {
+      if (initialData) {
+        setPersonalInfo(initialData);
+        setCurrentStep(0); // Optional: start at the beginning or skip steps?
+        if (initialData.height) {
+          const ftVal = (parseFloat(initialData.height) / 30.48).toFixed(2);
+          setHeightFtDisplay(ftVal);
+        }
+      } else {
+        setPersonalInfo({
+          name: "",
+          age: "",
+          gender: "",
+          weight: "",
+          height: "",
+          activityLevel: "",
+          goal: "",
+          dietaryRestrictions: [],
+          allergies: [],
+          targetCalories: "",
+        });
+        setCurrentStep(0);
+        setHeightFtDisplay("");
+        setHeightUnit("cm");
+      }
+    }
+  }, [visible, initialData]);
 
   const [dietaryRestrictionInput, setDietaryRestrictionInput] = useState("");
   const [allergyInput, setAllergyInput] = useState("");
@@ -164,33 +225,6 @@ const PersonalInfoModal: React.FC<PersonalInfoModalProps> = ({
       setAllergyInput("");
     }
   };
-
-  // Reusable input field
-  const InputField = ({
-    label,
-    value,
-    onChangeText,
-    placeholder,
-    numeric = false,
-  }: {
-    label: string;
-    value: string;
-    onChangeText: (t: string) => void;
-    placeholder: string;
-    numeric?: boolean;
-  }) => (
-    <View style={styles.inputGroup}>
-      <Text style={styles.inputLabel}>{label}</Text>
-      <TextInput
-        style={styles.textInput}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={AppColors.TEXT_MUTED}
-        keyboardType={numeric ? "numeric" : "default"}
-      />
-    </View>
-  );
 
   const renderStep = () => {
     switch (currentStep) {

@@ -1,5 +1,8 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { Platform } from "react-native";
 
+const BACKEND_URL = Platform.OS === 'android' 
+  ? 'http://10.0.2.2:3000/api/generate-meals' 
+  : 'http://localhost:3000/api/generate-meals';
 interface PersonalInfo {
   name: string;
   age: string;
@@ -28,25 +31,7 @@ interface FoodItem {
 }
 
 class GeminiService {
-  private genAI: GoogleGenerativeAI | null = null;
-  private model: any = null;
-  private apiKey: string | null = null;
-
-  constructor() {
-    // Don't initialize with a placeholder key
-    // The API key will be set when needed
-  }
-
-  setApiKey(apiKey: string) {
-    if (!apiKey || apiKey.trim() === "") {
-      throw new Error("API key is required");
-    }
-
-    this.apiKey = apiKey.trim();
-    this.genAI = new GoogleGenerativeAI(this.apiKey);
-    // Use gemini-pro model which is more stable and available
-    this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-  }
+  constructor() {}
 
   async generateMealRecommendations(
     personalInfo: PersonalInfo,
@@ -56,28 +41,29 @@ class GeminiService {
     alreadyAddedNames: string[] = [],
   ): Promise<FoodItem[]> {
     try {
-      // Check if API key is set
-      if (!this.apiKey || !this.model) {
-        throw new Error(
-          "API key not configured. Please set your Gemini API key in Settings.",
-        );
-      }
-
       const prompt = this.buildPrompt(personalInfo, mealType, currentMeals, budgetInr, alreadyAddedNames);
 
-      const result = await this.model.generateContent(prompt);
-      const response = await result.response;
-      const text = response.text();
+      const response = await fetch(BACKEND_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
 
-      return this.parseAIResponse(text);
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      return this.parseAIResponse(data.text);
     } catch (error) {
       console.error("Error generating meal recommendations:", error);
 
       // Handle specific error types
       if (error instanceof Error) {
-        if (error.message.includes("API key")) {
-          throw error;
-        }
 
         // Handle model overload or service unavailable errors
         if (
@@ -309,38 +295,45 @@ Only return the JSON array, no additional text.`;
   }
 
   // Fetch recipe on-demand for a single meal
-  async getRecipe(mealName: string, mealType: string): Promise<{
-    ingredients: string[];
-    steps: string[];
-    prepTime?: number;
-    estimatedCost?: number;
-  } | null> {
-    if (!this.model) {
-      return null;
-    }
-    const prompt = `Give a simple home-cooked Indian recipe for "${mealName}" (${mealType}).
-
-Return ONLY a JSON object (no markdown, no extra text) with:
-{
-  "ingredients": ["ingredient 1 with quantity", ...],
-  "steps": ["Step 1 description", ...],
-  "prepTime": <number in minutes>,
-  "estimatedCost": <approximate cost in Indian Rupees as a number>
-}
-
-Keep it concise. Max 8 ingredients and 6 steps.`;
-
+  async getRecipe(recipeName: string, category: string): Promise<{ ingredients: string[], steps: string[], prepTime: number, estimatedCost: number } | null> {
     try {
-      const result = await this.model.generateContent(prompt);
-      const text = result.response.text().trim();
-      // Extract JSON
+      const prompt = `You are a professional chef. Provide a recipe for "${recipeName}" (Category: ${category}).
+
+IMPORTANT INSTRUCTIONS:
+1. Return ONLY valid JSON, nothing else. No markdown formatting (```json).
+2. Use this exact structure:
+{
+  "ingredients": ["ingredient 1", "ingredient 2", "ingredient 3"],
+  "steps": ["Step 1: do this", "Step 2: do that"],
+  "prepTime": 20,
+  "estimatedCost": 150
+}
+3. prepTime is in minutes (integer)
+4. estimatedCost is in Indian Rupees (₹) (integer)
+5. Ensure the steps are clear and easy to follow.`;
+
+      const response = await fetch(BACKEND_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+
+      // Clean the response text to extract just the JSON
+      let text = data.text.trim();
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (!jsonMatch) return null;
       const parsed = JSON.parse(jsonMatch[0]);
       return {
         ingredients: Array.isArray(parsed.ingredients) ? parsed.ingredients : [],
         steps: Array.isArray(parsed.steps) ? parsed.steps : [],
-        prepTime: parsed.prepTime ? parseInt(parsed.prepTime) : undefined,
+        prepTime: parsed.prepTime ? parseInt(parsed.prepTime) : 20,
         estimatedCost: parsed.estimatedCost ? parseInt(parsed.estimatedCost) : undefined,
       };
     } catch (error) {
