@@ -111,25 +111,27 @@ const MealsScreen = () => {
     }
   };
 
-  const handleAIRecommendations = () => {
-    if (!hasCompletedSetup) {
-      Alert.alert(
-        "Profile Setup Required",
-        "Please complete your profile setup to get personalized AI recommendations.",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Complete Setup", onPress: () => {
-              setShowProfileModal(true);
-            }
-          },
-        ],
-      );
-      return;
-    // Set default meal slot so food can be added when selected
-    setSelectedMealId((prev) => prev ?? "breakfast");
-    setShowAIRecommendations(true);
-  };
+const handleAIRecommendations = () => {
+  if (!hasCompletedSetup) {
+    Alert.alert(
+      "Profile Setup Required",
+      "Please complete your profile setup to get personalized AI recommendations.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Complete Setup", onPress: () => {
+            setShowProfileModal(true);
+          }
+        },
+      ],
+    );
+    return;
+  } 
+
+  // Set default meal slot so food can be added when selected
+  setSelectedMealId((prev) => prev ?? "breakfast");
+  setShowAIRecommendations(true);
+};
 
   // Meal Item Component
   const MealItem = ({ meal }: { meal: any }) => (

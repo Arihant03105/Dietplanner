@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 const BACKEND_URL = Platform.OS === 'android' 
   ? 'http://10.0.2.2:3000/api/generate-meals' 
   : 'http://localhost:3000/api/generate-meals';
+
 interface PersonalInfo {
   name: string;
   age: string;
@@ -13,7 +14,7 @@ interface PersonalInfo {
   goal: string;
   dietaryRestrictions: string[];
   allergies: string[];
-  targetCalories: string; // Calculated automatically based on user data
+  targetCalories: string;
 }
 
 interface FoodItem {
@@ -24,10 +25,10 @@ interface FoodItem {
   carbs: number;
   fat: number;
   category: string;
-  estimatedCost?: number;   // in ₹
-  prepTime?: number;        // in minutes
-  ingredients?: string[];   // list of ingredients
-  steps?: string[];         // cooking steps
+  estimatedCost?: number;
+  prepTime?: number;
+  ingredients?: string[];
+  steps?: string[];
 }
 
 class GeminiService {
@@ -62,10 +63,7 @@ class GeminiService {
     } catch (error) {
       console.error("Error generating meal recommendations:", error);
 
-      // Handle specific error types
       if (error instanceof Error) {
-
-        // Handle model overload or service unavailable errors
         if (
           error.message.includes("overloaded") ||
           error.message.includes("503") ||
@@ -78,7 +76,6 @@ class GeminiService {
         }
       }
 
-      // For other errors, return fallback recommendations
       return this.getFallbackRecommendations(mealType);
     }
   }
@@ -94,7 +91,6 @@ class GeminiService {
     const remainingCalories =
       parseInt(personalInfo.targetCalories) - currentNutrition.calories;
 
-    // Map meal types to more descriptive names
     const mealTypeDescriptions = {
       breakfast: "breakfast (morning meal)",
       lunch: "lunch (midday meal)",
@@ -162,7 +158,7 @@ Return a JSON array with exactly 10 objects, each containing:
   "carbs": number,
   "fat": number,
   "category": "${mealType}",
-  "estimatedCost": number (in Indian Rupees ₹, approximate cost to prepare),
+  "estimatedCost": number (in Indian Rupees, approximate cost to prepare),
   "prepTime": number (preparation time in minutes),
   "ingredients": ["ingredient 1", "ingredient 2", ...],
   "steps": ["Step 1: ...", "Step 2: ...", ...]
@@ -284,33 +280,32 @@ Only return the JSON array, no additional text.`;
     }));
   }
 
-  // Check if API key is configured
-  isApiKeyConfigured(): boolean {
-    return !!this.apiKey && !!this.model;
-  }
-
-  // Get the current API key (for debugging)
-  getApiKey(): string | null {
-    return this.apiKey;
-  }
-
   // Fetch recipe on-demand for a single meal
-  async getRecipe(recipeName: string, category: string): Promise<{ ingredients: string[], steps: string[], prepTime: number, estimatedCost: number } | null> {
+  async getRecipe(
+    recipeName: string,
+    category: string,
+  ): Promise<{ ingredients: string[]; steps: string[]; prepTime: number; estimatedCost: number } | null> {
     try {
-      const prompt = `You are a professional chef. Provide a recipe for "${recipeName}" (Category: ${category}).
-
-IMPORTANT INSTRUCTIONS:
-1. Return ONLY valid JSON, nothing else. No markdown formatting (```json).
-2. Use this exact structure:
-{
-  "ingredients": ["ingredient 1", "ingredient 2", "ingredient 3"],
-  "steps": ["Step 1: do this", "Step 2: do that"],
-  "prepTime": 20,
-  "estimatedCost": 150
-}
-3. prepTime is in minutes (integer)
-4. estimatedCost is in Indian Rupees (₹) (integer)
-5. Ensure the steps are clear and easy to follow.`;
+      // FIX: Use a regular string concatenation instead of template literal
+      // to avoid backtick conflicts in the prompt text
+      const prompt =
+        'You are a professional chef. Provide a recipe for "' +
+        recipeName +
+        '" (Category: ' +
+        category +
+        ').\n\n' +
+        'IMPORTANT INSTRUCTIONS:\n' +
+        '1. Return ONLY valid JSON, nothing else. No markdown formatting.\n' +
+        '2. Use this exact structure:\n' +
+        '{\n' +
+        '  "ingredients": ["ingredient 1", "ingredient 2", "ingredient 3"],\n' +
+        '  "steps": ["Step 1: do this", "Step 2: do that"],\n' +
+        '  "prepTime": 20,\n' +
+        '  "estimatedCost": 150\n' +
+        '}\n' +
+        '3. prepTime is in minutes (integer)\n' +
+        '4. estimatedCost is in Indian Rupees (integer)\n' +
+        '5. Ensure the steps are clear and easy to follow.';
 
       const response = await fetch(BACKEND_URL, {
         method: "POST",
@@ -325,16 +320,16 @@ IMPORTANT INSTRUCTIONS:
       const data = await response.json();
       if (data.error) throw new Error(data.error);
 
-      // Clean the response text to extract just the JSON
       let text = data.text.trim();
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (!jsonMatch) return null;
+
       const parsed = JSON.parse(jsonMatch[0]);
       return {
         ingredients: Array.isArray(parsed.ingredients) ? parsed.ingredients : [],
         steps: Array.isArray(parsed.steps) ? parsed.steps : [],
         prepTime: parsed.prepTime ? parseInt(parsed.prepTime) : 20,
-        estimatedCost: parsed.estimatedCost ? parseInt(parsed.estimatedCost) : undefined,
+        estimatedCost: parsed.estimatedCost ? parseInt(parsed.estimatedCost) : 0,
       };
     } catch (error) {
       console.error("Error fetching recipe:", error);
