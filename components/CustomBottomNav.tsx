@@ -29,7 +29,7 @@ export const CustomBottomNav: React.FC<CustomBottomNavProps> = ({
         return (
           <TouchableOpacity
             key={item.id}
-            style={styles.navItem}
+            style={[styles.navItem, isActive && styles.navItemActive]}
             onPress={() => onTabPress(item.id)}
             activeOpacity={0.7}
           >
@@ -45,7 +45,9 @@ export const CustomBottomNav: React.FC<CustomBottomNavProps> = ({
                 color={isActive ? AppColors.NAV_ICON_ACTIVE : AppColors.NAV_ICON_DEFAULT}
               />
               {isActive && (
-                <Text style={styles.activeLabel}>{item.label}</Text>
+                <Text style={styles.activeLabel} numberOfLines={1}>
+                  {item.label}
+                </Text>
               )}
             </View>
           </TouchableOpacity>
@@ -58,8 +60,10 @@ export const CustomBottomNav: React.FC<CustomBottomNavProps> = ({
 const styles = StyleSheet.create({
   bottomNav: {
     flexDirection: "row",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     backgroundColor: AppColors.NAV_BG,
     borderTopWidth: 1,
     borderTopColor: AppColors.BORDER,
@@ -74,20 +78,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  navItemActive: {
+    flex: 1.6,
+  },
   iconContainer: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 30,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 24,
     gap: 6,
   },
   iconContainerActive: {
     backgroundColor: AppColors.NAV_ACTIVE_BG,
+    paddingHorizontal: 14,
   },
   activeLabel: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: "700",
     color: AppColors.NAV_ICON_ACTIVE,
     letterSpacing: 0.2,
@@ -106,6 +114,12 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "restaurant-outline",
     activeIcon: "restaurant",
     label: "Meals",
+  },
+  {
+    id: "activity",
+    icon: "fitness-outline",
+    activeIcon: "fitness",
+    label: "Activity",
   },
   {
     id: "profile",

@@ -15,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { useMealPlan } from "./MealPlanContext";
+import { useActivity } from "./ActivityContext";
 import PersonalInfoModal from "./PersonalInfoModal";
 
 interface FoodItem {
@@ -76,6 +77,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
   const [isLoadingRecipe, setIsLoadingRecipe] = useState(false);
 
   const { meals } = useMealPlan();
+  const { getDailyStats } = useActivity();
 
   useEffect(() => {
     if (visible) {
@@ -155,6 +157,10 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
       .filter((m: any) => m.food)
       .map((m: any) => m.food.name as string);
     try {
+      const todayKey = new Date().toISOString().split("T")[0];
+      const todayActivity = getDailyStats(todayKey);
+      const caloriesBurnedToday = todayActivity.caloriesBurned;
+
       const budgetNum = parseInt(budget) || 0;
       const result = await GeminiService.generateMealRecommendations(
         info,
@@ -162,6 +168,7 @@ const AIFoodRecommendation: React.FC<AIFoodRecommendationProps> = ({
         meals,
         budgetNum,
         alreadyAddedNames,
+        caloriesBurnedToday
       );
       setRecommendations(result);
     } catch (error) {

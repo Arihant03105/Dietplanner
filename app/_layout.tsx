@@ -9,6 +9,7 @@ import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 
 import { MealPlanProvider } from "@/components/MealPlanContext";
+import { ActivityProvider } from "@/components/ActivityContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 
 export default function RootLayout() {
@@ -25,14 +26,16 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <MealPlanProvider>
-        <Stack>
-          <Stack.Screen
-            name="(tabs)"
-            options={{ statusBarHidden: true, headerShown: false }}
-          />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="auto" />
+        <ActivityProvider>
+          <Stack>
+            <Stack.Screen
+              name="(tabs)"
+              options={{ statusBarHidden: true, headerShown: false }}
+            />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <StatusBar style="auto" />
+        </ActivityProvider>
       </MealPlanProvider>
     </ThemeProvider>
   );

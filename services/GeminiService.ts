@@ -1,8 +1,5 @@
-import { Platform } from "react-native";
-
-const BACKEND_URL = Platform.OS === 'android' 
-  ? 'http://10.0.2.2:3000/api/generate-meals' 
-  : 'http://localhost:3000/api/generate-meals';
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import StorageService from "./StorageService";
 
 interface PersonalInfo {
   name: string;
@@ -34,36 +31,48 @@ interface FoodItem {
 class GeminiService {
   constructor() {}
 
+  private async getModel() {
+    const apiKey = await StorageService.getGeminiApiKey();
+    if (!apiKey) {
+      throw new Error("Gemini API key not set. Please add your API key in Settings.");
+    }
+    const genAI = new GoogleGenerativeAI(apiKey);
+    return genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+  }
+
   async generateMealRecommendations(
     personalInfo: PersonalInfo,
     mealType: string,
     currentMeals: any[] = [],
     budgetInr: number = 0,
     alreadyAddedNames: string[] = [],
+    caloriesBurnedToday: number = 0,
   ): Promise<FoodItem[]> {
     try {
-      const prompt = this.buildPrompt(personalInfo, mealType, currentMeals, budgetInr, alreadyAddedNames);
+      const prompt = this.buildPrompt(
+        personalInfo,
+        mealType,
+        currentMeals,
+        budgetInr,
+        alreadyAddedNames,
+        caloriesBurnedToday
+      );
 
-      const response = await fetch(BACKEND_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
-      });
+      const model = await this.getModel();
+      const result = await model.generateContent(prompt);
+      const text = result.response.text();
 
-      if (!response.ok) {
-        throw new Error(`Backend error: ${response.status}`);
-      }
-
-      const data = await response.json();
-      if (data.error) {
-        throw new Error(data.error);
-      }
-
-      return this.parseAIResponse(data.text);
+      return this.parseAIResponse(text);
     } catch (error) {
       console.error("Error generating meal recommendations:", error);
 
       if (error instanceof Error) {
+        if (
+          error.message.includes("API key not set") ||
+          error.message.includes("API_KEY_INVALID")
+        ) {
+          throw error;
+        }
         if (
           error.message.includes("overloaded") ||
           error.message.includes("503") ||
@@ -86,10 +95,12 @@ class GeminiService {
     currentMeals: any[],
     budgetInr: number = 0,
     alreadyAddedNames: string[] = [],
+    caloriesBurnedToday: number = 0,
   ): string {
     const currentNutrition = this.calculateCurrentNutrition(currentMeals);
+    const netCalories = currentNutrition.calories - caloriesBurnedToday;
     const remainingCalories =
-      parseInt(personalInfo.targetCalories) - currentNutrition.calories;
+      parseInt(personalInfo.targetCalories) - netCalories;
 
     const mealTypeDescriptions = {
       breakfast: "breakfast (morning meal)",
@@ -128,12 +139,15 @@ USER PROFILE:
 - Allergies: ${personalInfo.allergies.join(", ") || "None"}
 ${budgetLine}
 
-CURRENT NUTRITION TODAY:
-- Calories consumed: ${currentNutrition.calories}
+CURRENT NUTRITION & ACTIVITY TODAY:
+- Calories consumed: ${currentNutrition.calories} kcal
+- Calories burned from physical activity: ${caloriesBurnedToday} kcal
+- Net Calories (Consumed - Burned): ${netCalories} kcal
 - Protein consumed: ${currentNutrition.protein}g
 - Carbs consumed: ${currentNutrition.carbs}g
 - Fat consumed: ${currentNutrition.fat}g
-- Remaining calories for today: ${remainingCalories}
+- Remaining net calories relative to target (${personalInfo.targetCalories} kcal): ${remainingCalories} kcal
+- Adjust the portion size and calorie dense/light recommendations appropriately if the user has a large calorie deficit or surplus today. For high active burn, suggest higher protein meals.
 
 MEAL TYPE: ${mealDescription}
 
@@ -307,20 +321,9 @@ Only return the JSON array, no additional text.`;
         '4. estimatedCost is in Indian Rupees (integer)\n' +
         '5. Ensure the steps are clear and easy to follow.';
 
-      const response = await fetch(BACKEND_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Backend error: ${response.status}`);
-      }
-
-      const data = await response.json();
-      if (data.error) throw new Error(data.error);
-
-      let text = data.text.trim();
+      const model = await this.getModel();
+      const result = await model.generateContent(prompt);
+      let text = result.response.text().trim();
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (!jsonMatch) return null;
 

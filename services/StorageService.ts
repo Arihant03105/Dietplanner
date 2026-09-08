@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
 interface PersonalInfo {
@@ -22,6 +23,17 @@ interface Meal {
   hasFood: boolean;
 }
 
+export interface Activity {
+  id: string;
+  type: "walking" | "running" | "cycling" | "workout";
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+  distanceKm: number;
+  caloriesBurned: number;
+  steps?: number;
+}
+
 class StorageService {
   private static instance: StorageService;
 
@@ -30,6 +42,7 @@ class StorageService {
   private readonly MEALS_KEY = "meals_data";
   private readonly GEMINI_API_KEY = "gemini_api_key";
   private readonly FIRST_TIME_USER = "first_time_user";
+  private readonly ACTIVITIES_KEY = "activities_data";
 
   private constructor() { }
 
@@ -99,6 +112,45 @@ class StorageService {
     }
   }
 
+  // Activities Data Storage
+  async saveActivities(activities: Activity[]): Promise<void> {
+    try {
+      await AsyncStorage.setItem(this.ACTIVITIES_KEY, JSON.stringify(activities));
+    } catch (error) {
+      console.error("Error saving activities:", error);
+    }
+  }
+
+  async getActivities(): Promise<Activity[]> {
+    try {
+      const data = await AsyncStorage.getItem(this.ACTIVITIES_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      console.error("Error getting activities:", error);
+      return [];
+    }
+  }
+
+  async getActivitiesByDate(dateString: string): Promise<Activity[]> {
+    try {
+      const activities = await this.getActivities();
+      // Filter activities by date. Since startTime is an ISO string or date string,
+      // we check if it starts with the dateString (YYYY-MM-DD)
+      return activities.filter((act) => act.startTime.startsWith(dateString));
+    } catch (error) {
+      console.error("Error getting activities by date:", error);
+      return [];
+    }
+  }
+
+  async clearActivities(): Promise<void> {
+    try {
+      await AsyncStorage.removeItem(this.ACTIVITIES_KEY);
+    } catch (error) {
+      console.error("Error clearing activities:", error);
+    }
+  }
+
   // First Time User Flag
   async setFirstTimeUser(isFirstTime: boolean): Promise<void> {
     try {
@@ -128,6 +180,7 @@ class StorageService {
       await Promise.all([
         this.clearPersonalInfo(),
         this.clearMeals(),
+        this.clearActivities(),
         AsyncStorage.removeItem(this.FIRST_TIME_USER),
       ]);
     } catch (error) {
@@ -186,6 +239,59 @@ class StorageService {
     }
   }
 
+  // Gemini API Key Storage
+  async saveGeminiApiKey(key: string): Promise<void> {
+    try {
+      if (Platform.OS === "web") {
+        await AsyncStorage.setItem(this.GEMINI_API_KEY, key);
+      } else {
+        const isAvailable = await SecureStore.isAvailableAsync();
+        if (isAvailable) {
+          await SecureStore.setItemAsync(this.GEMINI_API_KEY, key);
+        } else {
+          await AsyncStorage.setItem(this.GEMINI_API_KEY, key);
+        }
+      }
+    } catch (error) {
+      console.error("Error saving Gemini API key:", error);
+    }
+  }
+
+  async getGeminiApiKey(): Promise<string | null> {
+    try {
+      if (Platform.OS === "web") {
+        return await AsyncStorage.getItem(this.GEMINI_API_KEY);
+      } else {
+        const isAvailable = await SecureStore.isAvailableAsync();
+        if (isAvailable) {
+          return await SecureStore.getItemAsync(this.GEMINI_API_KEY);
+        } else {
+          return await AsyncStorage.getItem(this.GEMINI_API_KEY);
+        }
+      }
+    } catch (error) {
+      console.error("Error getting Gemini API key:", error);
+      return null;
+    }
+  }
+
+  async deleteGeminiApiKey(): Promise<void> {
+    try {
+      if (Platform.OS === "web") {
+        await AsyncStorage.removeItem(this.GEMINI_API_KEY);
+      } else {
+        const isAvailable = await SecureStore.isAvailableAsync();
+        if (isAvailable) {
+          await SecureStore.deleteItemAsync(this.GEMINI_API_KEY);
+        } else {
+          await AsyncStorage.removeItem(this.GEMINI_API_KEY);
+        }
+      }
+    } catch (error) {
+      console.error("Error deleting Gemini API key:", error);
+    }
+  }
+
   // Generic key-value storage (for week plan etc.)
   async getItem(key: string): Promise<string | null> {
     try {
@@ -230,7 +336,7 @@ class StorageService {
 
       return {
         hasPersonalInfo: !!personalInfo,
-        hasMeals: meals && meals.length > 0,
+        hasMeals: !!(meals && meals.length > 0),
         isFirstTime: firstTime,
       };
     } catch (error) {

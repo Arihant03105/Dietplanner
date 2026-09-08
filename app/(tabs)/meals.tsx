@@ -4,12 +4,12 @@ import PersonalInfoModal from "@/components/PersonalInfoModal";
 import { AppColors } from "@/constants/Colors";
 import StorageService from "@/services/StorageService";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Modal,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,

@@ -1,7 +1,9 @@
 import AIFoodRecommendation from "@/components/AIFoodRecommendation";
 import { useMealPlan, WEEK_DAYS } from "@/components/MealPlanContext";
+import { useActivity } from "@/components/ActivityContext";
 import { AppColors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
+import { GradientView } from "@/components/GradientView";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   ScrollView,
@@ -144,7 +146,26 @@ const HomeScreen = ({ onNavigate }: { onNavigate?: (tab: string) => void }) => {
   const [showAI, setShowAI] = useState(false);
   const [aiMealType, setAiMealType] = useState("breakfast");
   const { meals, weekPlan, selectedDay, nutritionalData, getTotalNutrition, personalInfo, updateMeal } = useMealPlan();
+  const { getDailyStats } = useActivity();
+
   const totalNutrition = useMemo(() => getTotalNutrition(), [getTotalNutrition]);
+
+  const todayKey = new Date().toISOString().split("T")[0];
+  const todayActivity = getDailyStats(todayKey);
+
+  const netCalories = totalNutrition.calories - todayActivity.caloriesBurned;
+  const caloriesRemaining = nutritionalData.calories - netCalories;
+  
+  const isLoseWeight = personalInfo?.goal === "lose_weight";
+  const isDeficit = netCalories < nutritionalData.calories;
+  const isDeficitGood = isLoseWeight ? isDeficit : !isDeficit;
+  
+  let goalText = "On Track";
+  if (isLoseWeight) {
+    goalText = isDeficit ? "Deficit ✓" : "Surplus ⚠";
+  } else if (personalInfo?.goal === "gain_weight" || personalInfo?.goal === "build_muscle") {
+    goalText = netCalories >= nutritionalData.calories ? "Surplus ✓" : "Deficit ⚠";
+  }
 
   const handleMealAdd = useCallback((mealType: string) => {
     setAiMealType(mealType);
@@ -160,12 +181,90 @@ const HomeScreen = ({ onNavigate }: { onNavigate?: (tab: string) => void }) => {
             <Text style={styles.greetingText}>Greetings there 👋</Text>
             <Text style={styles.questionText}>Eating Healthy?</Text>
           </View>
-          <View style={styles.headerAvatar}>
-            <Text style={styles.headerAvatarText}>
-              {personalInfo?.name?.[0]?.toUpperCase() ?? "U"}
-            </Text>
-          </View>
+          <TouchableOpacity
+            style={styles.headerAvatarContainer}
+            onPress={() => onNavigate?.("profile")}
+            activeOpacity={0.8}
+          >
+            <GradientView
+              colors={[AppColors.PRIMARY, AppColors.PRIMARY_DARK]}
+              style={styles.headerAvatar}
+            >
+              <Text style={styles.headerAvatarText}>
+                {personalInfo?.name?.[0]?.toUpperCase() ?? "U"}
+              </Text>
+            </GradientView>
+          </TouchableOpacity>
         </View>
+
+        {/* Net Calorie Balance Card */}
+        {personalInfo && (
+          <View style={styles.balanceCard}>
+            <GradientView
+              colors={[AppColors.PRIMARY, AppColors.PRIMARY_DARK]}
+              style={styles.balanceGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+            >
+              <View style={styles.balanceHeader}>
+                <View>
+                  <Text style={styles.balanceTitle}>Net Calories</Text>
+                  <Text style={styles.balanceSub}>Today's activity & nutrition</Text>
+                </View>
+                <View
+                  style={[
+                    styles.balanceBadge,
+                    { backgroundColor: isDeficitGood ? AppColors.SUCCESS : AppColors.WARNING },
+                  ]}
+                >
+                  <Text style={styles.balanceBadgeText}>{goalText}</Text>
+                </View>
+              </View>
+
+              <View style={styles.balanceRow}>
+                <View style={styles.balanceCol}>
+                  <Text style={styles.balanceLabel}>Eaten</Text>
+                  <Text style={styles.balanceVal}>{totalNutrition.calories}</Text>
+                </View>
+                <Text style={styles.balanceOperator}>-</Text>
+                <View style={styles.balanceCol}>
+                  <Text style={styles.balanceLabel}>Burned</Text>
+                  <Text style={styles.balanceVal}>{todayActivity.caloriesBurned}</Text>
+                </View>
+                <Text style={styles.balanceOperator}>=</Text>
+                <View style={styles.balanceCol}>
+                  <Text style={styles.balanceLabel}>Net</Text>
+                  <Text style={styles.balanceVal}>{netCalories}</Text>
+                </View>
+              </View>
+
+              <View style={styles.balanceProgressBg}>
+                <View
+                  style={[
+                    styles.balanceProgressFill,
+                    {
+                      width: `${Math.min(
+                        100,
+                        Math.max(0, (netCalories / (parseInt(personalInfo.targetCalories) || 2000)) * 100)
+                      )}%`,
+                    },
+                  ]}
+                />
+              </View>
+
+              <View style={styles.balanceFooter}>
+                <Text style={styles.balanceFooterText}>
+                  Target: {nutritionalData.calories} kcal
+                </Text>
+                <Text style={styles.balanceFooterText}>
+                  {caloriesRemaining > 0
+                    ? `${caloriesRemaining} kcal remaining`
+                    : `${Math.abs(caloriesRemaining)} kcal over target`}
+                </Text>
+              </View>
+            </GradientView>
+          </View>
+        )}
 
         {/* Metrics */}
         <View style={styles.metricsContainer}>
@@ -206,14 +305,47 @@ const HomeScreen = ({ onNavigate }: { onNavigate?: (tab: string) => void }) => {
                 Set up your personal info to get personalized nutrition targets and AI recommendations.
               </Text>
               <TouchableOpacity
-                style={styles.setupButton}
                 onPress={() => onNavigate?.("profile")}
+                activeOpacity={0.8}
+                style={styles.setupButtonContainer}
               >
-                <Text style={styles.setupButtonText}>Go to Profile</Text>
+                <GradientView
+                  colors={[AppColors.PRIMARY, AppColors.PRIMARY_DARK]}
+                  style={styles.setupButton}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                >
+                  <Text style={styles.setupButtonText}>Go to Profile</Text>
+                </GradientView>
               </TouchableOpacity>
             </View>
           )}
         </View>
+
+        {/* Quick Activity Status */}
+        {personalInfo && (
+          <TouchableOpacity
+            style={styles.activitySummaryCard}
+            onPress={() => onNavigate?.("activity")}
+            activeOpacity={0.8}
+          >
+            <View style={styles.activitySummaryLeft}>
+              <View style={styles.activitySummaryIcon}>
+                <Ionicons name="fitness" size={20} color={AppColors.PRIMARY} />
+              </View>
+              <View>
+                <Text style={styles.activitySummaryTitle}>Today's Activity</Text>
+                <Text style={styles.activitySummaryText}>
+                  {todayActivity.activeMinutes} mins active • {todayActivity.distanceKm.toFixed(1)} km
+                </Text>
+              </View>
+            </View>
+            <View style={styles.activitySummaryRight}>
+              <Text style={styles.activitySummaryBurn}>-{todayActivity.caloriesBurned} kcal</Text>
+              <Ionicons name="chevron-forward" size={16} color={AppColors.TEXT_MUTED} />
+            </View>
+          </TouchableOpacity>
+        )}
 
         {/* View Toggle */}
         <View style={styles.toggleContainer}>
@@ -315,11 +447,17 @@ const styles = StyleSheet.create({
     marginTop: 2,
     letterSpacing: -0.5,
   },
+  headerAvatarContainer: {
+    shadowColor: AppColors.PRIMARY,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
+  },
   headerAvatar: {
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: AppColors.PRIMARY,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -530,11 +668,20 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     lineHeight: 20,
   },
+  setupButtonContainer: {
+    borderRadius: 14,
+    shadowColor: AppColors.PRIMARY,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
+    overflow: "hidden",
+  },
   setupButton: {
-    backgroundColor: AppColors.PRIMARY,
     paddingVertical: 14,
     paddingHorizontal: 28,
-    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
   },
   setupButtonText: {
     color: "#fff",
@@ -621,5 +768,140 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: AppColors.TEXT_MUTED,
     fontWeight: "500",
+  },
+  balanceCard: {
+    marginHorizontal: 24,
+    borderRadius: 24,
+    overflow: "hidden",
+    marginBottom: 6,
+    shadowColor: AppColors.PRIMARY,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  balanceGradient: {
+    padding: 20,
+  },
+  balanceHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  balanceTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#fff",
+  },
+  balanceSub: {
+    fontSize: 11,
+    color: "rgba(255, 255, 255, 0.7)",
+    marginTop: 2,
+  },
+  balanceBadge: {
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+  },
+  balanceBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#fff",
+  },
+  balanceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 16,
+    paddingHorizontal: 10,
+  },
+  balanceCol: {
+    alignItems: "center",
+  },
+  balanceLabel: {
+    fontSize: 11,
+    color: "rgba(255, 255, 255, 0.7)",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  balanceVal: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#fff",
+    marginTop: 4,
+  },
+  balanceOperator: {
+    fontSize: 20,
+    fontWeight: "600",
+    color: "rgba(255, 255, 255, 0.5)",
+  },
+  balanceProgressBg: {
+    height: 6,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    borderRadius: 3,
+    marginBottom: 12,
+  },
+  balanceProgressFill: {
+    height: "100%",
+    backgroundColor: "#fff",
+    borderRadius: 3,
+  },
+  balanceFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  balanceFooterText: {
+    fontSize: 12,
+    color: "rgba(255, 255, 255, 0.8)",
+    fontWeight: "500",
+  },
+  activitySummaryCard: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginHorizontal: 24,
+    backgroundColor: AppColors.SURFACE,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 20,
+    shadowColor: AppColors.CARD_SHADOW,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  activitySummaryLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  activitySummaryIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: AppColors.PRIMARY_LIGHT,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  activitySummaryTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: AppColors.TEXT_PRIMARY,
+  },
+  activitySummaryText: {
+    fontSize: 12,
+    color: AppColors.TEXT_SECONDARY,
+    marginTop: 2,
+  },
+  activitySummaryRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  activitySummaryBurn: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: AppColors.DANGER,
   },
 });

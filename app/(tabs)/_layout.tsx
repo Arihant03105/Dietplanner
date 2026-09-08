@@ -1,7 +1,11 @@
-import { CustomBottomNav, NAV_ITEMS } from "../../components/CustomBottomNav";
-
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { CustomBottomNav, NAV_ITEMS } from "../../components/CustomBottomNav";
+import ActivityScreen from "./activity";
+import HomeScreen from "./index";
+import MealsScreen from "./meals";
+import ProfileScreen from "./profile";
+import SettingsScreen from "./settings";
 
 export default function TabLayout() {
   const [activeTab, setActiveTab] = useState("home");
@@ -16,6 +20,8 @@ export default function TabLayout() {
         return <HomeScreen onNavigate={handleTabPress} />;
       case "meals":
         return <MealsScreen />;
+      case "activity":
+        return <ActivityScreen />;
       case "profile":
         return <ProfileScreen />;
       case "settings":
@@ -39,12 +45,6 @@ export default function TabLayout() {
     </View>
   );
 }
-
-// Import the screen components
-import HomeScreen from "./index";
-import MealsScreen from "./meals";
-import ProfileScreen from "./profile";
-import SettingsScreen from "./settings";
 
 const styles = StyleSheet.create({
   container: {

@@ -1,6 +1,7 @@
 import { useMealPlan } from "@/components/MealPlanContext";
 import { AppColors } from "@/constants/Colors";
 import { Ionicons } from "@expo/vector-icons";
+import { GradientView } from "@/components/GradientView";
 import PersonalInfoModal from "@/components/PersonalInfoModal";
 import React, { useState } from "react";
 import {
@@ -66,7 +67,12 @@ const ProfileScreen = () => {
         </View>
 
         {/* User Card */}
-        <View style={styles.userCard}>
+        <GradientView
+          colors={[AppColors.PRIMARY, AppColors.PRIMARY_DARK]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.userCard}
+        >
           <View style={styles.avatarRing}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{avatarLetter}</Text>
@@ -83,7 +89,7 @@ const ProfileScreen = () => {
                   onPress={() => setShowProfileModal(true)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Ionicons name="pencil" size={16} color={AppColors.PRIMARY} />
+                  <Ionicons name="pencil" size={14} color="#FFFFFF" />
                 </TouchableOpacity>
               )}
             </View>
@@ -93,7 +99,7 @@ const ProfileScreen = () => {
                 : "Complete your profile to get started"}
             </Text>
           </View>
-        </View>
+        </GradientView>
 
         {/* Today's Stats */}
         <Text style={styles.sectionTitle}>Today's Progress</Text>
@@ -245,29 +251,28 @@ const styles = StyleSheet.create({
   userCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: AppColors.SURFACE,
     marginHorizontal: 24,
     borderRadius: 20,
-    padding: 16,
+    padding: 20,
     marginBottom: 24,
-    shadowColor: AppColors.CARD_SHADOW,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowColor: AppColors.PRIMARY,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 4,
   },
   avatarRing: {
     padding: 3,
     borderRadius: 35,
-    borderWidth: 2.5,
-    borderColor: AppColors.PRIMARY,
+    borderWidth: 2,
+    borderColor: "rgba(255, 255, 255, 0.4)",
     marginRight: 14,
   },
   avatar: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: AppColors.PRIMARY_LIGHT,
+    backgroundColor: "#FFFFFF",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -288,10 +293,10 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 18,
     fontWeight: "700",
-    color: AppColors.TEXT_PRIMARY,
+    color: "#FFFFFF",
   },
   editIconBtn: {
-    backgroundColor: AppColors.PRIMARY_LIGHT,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
     width: 28,
     height: 28,
     borderRadius: 14,
@@ -300,7 +305,7 @@ const styles = StyleSheet.create({
   },
   userGoal: {
     fontSize: 13,
-    color: AppColors.TEXT_SECONDARY,
+    color: "#E8E6FF",
   },
   sectionTitle: {
     fontSize: 13,
